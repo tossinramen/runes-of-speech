@@ -3,7 +3,7 @@ using UnityEngine;
 
 namespace LLG
 {
-    public enum GameAction { Up, Down, Left, Right, Use, Backpack, Profile, Lessons, Jump, Crouch, Run, Map, Spells }
+    public enum GameAction { Up, Down, Left, Right, Use, Backpack, Profile, Lessons, Jump, Crouch, Run, Map, Spells, Quests }
 
     /// <summary>
     /// Which key does what. Players can change these in Options; they are remembered between sessions.
@@ -16,17 +16,17 @@ namespace LLG
         static readonly KeyCode[] Defaults =
         {
             KeyCode.W, KeyCode.S, KeyCode.A, KeyCode.D, KeyCode.E, KeyCode.B, KeyCode.U, KeyCode.L,
-            KeyCode.Space, KeyCode.LeftShift, KeyCode.LeftControl, KeyCode.M, KeyCode.K,
+            KeyCode.Space, KeyCode.LeftShift, KeyCode.LeftControl, KeyCode.M, KeyCode.K, KeyCode.J,
         };
 
         static readonly string[] Names =
         {
-            "Arriba", "Abajo", "Izquierda", "Derecha", "Usar", "Mochila", "Perfil", "Lecciones", "Saltar", "Agacharse", "Correr", "Mapa", "Hechizos",
+            "Arriba", "Abajo", "Izquierda", "Derecha", "Usar", "Mochila", "Perfil", "Lecciones", "Saltar", "Agacharse", "Correr", "Mapa", "Hechizos", "Misiones",
         };
 
         static readonly string[] EnglishNames =
         {
-            "Up", "Down", "Left", "Right", "Use", "Backpack", "Profile", "Lessons", "Jump", "Crouch", "Run", "Map", "Spells",
+            "Up", "Down", "Left", "Right", "Use", "Backpack", "Profile", "Lessons", "Jump", "Crouch", "Run", "Map", "Spells", "Quests",
         };
 
         static KeyCode[] keys;

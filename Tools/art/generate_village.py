@@ -31,7 +31,7 @@ from village_art import (T, DIRT, DRY, GRASS, STONE, WATER, darker, fractal, lig
 from generate_art import ART, ROOT
 
 VW, VH = 176, 104                # the whole outdoor world in tiles (the old village was 112 x 72)
-GW, GH = VW + 50, VH            # the whole grid (the world + the rooms in three columns to its right)
+GW, GH = VW + 66, VH            # the whole grid (the world + the rooms in four columns to its right)
 PW, PH = VW * T, VH * T
 rng = np.random.default_rng(21)
 
@@ -60,7 +60,12 @@ WORDS = {
     "G": ("La chimenea", "Fireplace"),
     "ç": ("La puerta de la valla", "Gate"), "Ç": ("La puerta de la valla", "Gate"),
     "œ": ("La tienda de pesca", "Fishing Shop"),
-    "λ": ("La academia", "Academy"), "Ω": ("El jefe", "Boss"), "Ξ": ("La escalera", "Stairs"),
+    "λ": ("La academia", "Academy"),
+    "б": ("La oficina de correos", "Post Office"), "г": ("La botica", "Apothecary"), "д": ("La modista", "Dressmaker"),
+    "ж": ("La biblioteca", "Library"), "з": ("El gimnasio", "Gym"), "и": ("La carpintería", "Carpenter's"),
+    "ч": ("La torre del reloj", "Clock Tower"), "ш": ("El mural", "Mural"), "Э": ("El escritorio", "Desk"),
+    "Ю": ("El tablón de misiones", "Quest Board"), "Я": ("El saco de boxeo", "Punching Bag"), "Ц": ("El banco de trabajo", "Workbench"),
+    "Ф": ("El maniquí", "Mannequin"), "Щ": ("El calendario", "Calendar"), "П": ("El buzón", "Mailbox"), "Ш": ("La mesa de juego", "Games Table"), "Ω": ("El jefe", "Boss"), "Ξ": ("La escalera", "Stairs"),
     "Ψ": ("El espantapájaros", "Scarecrow"),
     "ŭ": ("La mina", "Mine"), "ŕ": ("La roca", "Rock"), "Ř": ("La veta de mineral", "Ore Vein"),
     "ř": ("La roca de cristal", "Crystal Rock"), "ĉ": ("La vagoneta", "Mine Cart"),
@@ -70,7 +75,7 @@ WORDS = {
     "[": ("La semillería", "Seed Shop"), "(": ("La tienda de música", "Music Shop"),
     "`": ("La escuela de música", "Music School"), "+": ("El huerto", "Vegetable Patch"), "ñ": ("El piano", "Piano"),
 }
-for door in "BCSWMHDI^<>])'ÞŒŬΛ":
+for door in "BCSWMHDI^<>])'ÞŒŬΛБГДЖЗИ":
     WORDS[door] = ("La puerta", "Door")
 
 # ---------------------------------------------------------------- the village layout (tiles)
@@ -79,7 +84,9 @@ ROADS = [(6, 18, 74, 19), (6, 27, 35, 28), (57, 27, 79, 28), (10, 38, 62, 39), (
          (66, 8, 67, 17), (8, 10, 9, 17), (34, 8, 35, 17),
          # the new lands: south of the forest path, the road east to the lake, the long road south and the fields
          (100, 40, 101, 92), (101, 27, 168, 28), (168, 27, 169, 92), (100, 91, 169, 92), (20, 39, 21, 92), (20, 91, 100, 92),
-         (101, 46, 110, 47), (52, 46, 53, 47), (130, 60, 168, 61), (52, 40, 53, 46), (84, 27, 100, 28), (100, 16, 101, 40), (9, 20, 10, 27)]
+         (101, 46, 110, 47), (52, 46, 53, 47), (130, 60, 168, 61),
+         (20, 46, 53, 47),                       # Calle Nueva: library, apothecary, dressmaker, gym
+         (52, 40, 53, 46), (84, 27, 100, 28), (100, 16, 101, 40), (9, 20, 10, 27)]
 BUILDINGS = [
     # key, letter, door, x0, y0, width, depth, kind, sign, extras
     ("bakery", "k", "B", 26, 16, 6, 2, "shop", "Panadería", {"shutters": (78, 112, 84), "awning": (178, 64, 52), "pots": True}),
@@ -97,6 +104,12 @@ BUILDINGS = [
     ("pets", "m", "M", 38, 36, 6, 2, "shop", "Mascotas", {"shutters": (196, 140, 60), "awning": (210, 150, 70), "paw": True}),
     ("tavern", "r", ">", 46, 36, 6, 2, "shop", "Taberna", {"shutters": (120, 70, 50), "two_story": True, "wall": (236, 222, 196)}),
     ("house_s", "d", "D", 54, 36, 5, 2, "house", None, {"shutters": (66, 100, 140), "pots": True}),
+    ("post", "б", "Б", 67, 36, 6, 2, "shop", "Correos", {"shutters": (190, 150, 40), "awning": (220, 170, 40), "wall": (244, 236, 216)}),
+    ("carpenter", "и", "И", 74, 36, 5, 2, "shop", "Madera", {"shutters": (120, 84, 50), "wall": (226, 210, 180)}),
+    ("library", "ж", "Ж", 23, 44, 6, 2, "shop", "Biblioteca", {"shutters": (60, 80, 140), "two_story": True, "wall": (236, 228, 210)}),
+    ("apothecary", "г", "Г", 31, 44, 6, 2, "shop", "Botica", {"shutters": (60, 130, 90), "awning": (70, 150, 100), "wall": (240, 238, 226), "pots": True}),
+    ("tailor", "д", "Д", 39, 44, 6, 2, "shop", "Modista", {"shutters": (170, 70, 120), "awning": (200, 90, 140), "wall": (246, 230, 234)}),
+    ("gym", "з", "З", 47, 44, 6, 2, "shop", "Gimnasio", {"shutters": (150, 50, 50), "wall": (230, 222, 214)}),
     ("academy", "λ", "Λ", 60, 36, 6, 2, "shop", "Academia", {"shutters": (120, 60, 60), "two_story": True, "wall": (240, 232, 214)}),
     ("fishing", "œ", "Œ", 54, 42, 6, 2, "shop", "Pesca", {"shutters": (50, 110, 150), "awning": (50, 120, 170), "wall": (236, 232, 222), "pots": True}),
 ]
@@ -114,6 +127,7 @@ YARD = (27, 31, 31, 36)            # chicken yard
 RIVER_X = 80.5
 BRIDGE_ROWS = (27, 28, 91, 92)            # the town bridge and the new bridge to the south road
 PEOPLE = {"1": (24, 20), "3": (64, 20), "4": (66, 9), "5": (49, 28), "%": (76, 29), "&": (9, 29), "P": (46, 31), "ĥ": (38, 9),
+          "κ": (47, 24), "τ": (43, 32), "π": (49, 33), "ω": (77, 42),
           # specialists you can talk to (you build your reply): lake fisher, reaper, beekeeper, prospector, huntress, pilgrim
           "α": (150, 54), "β": (46, 90), "γ": (140, 18), "δ": (150, 68), "ε": (103, 62), "ζ": (86, 93)}
 
@@ -144,6 +158,14 @@ ROOMS = [
     ("floor10", "Piso 10: La prueba final", "Floor 10: The final test", "", "", (130, 67)),
     ("academy", "La academia", "Academy", "", "", (114, 78)),
     ("tavern", "La taberna", "Tavern", "", "", (130, 78)),
+    ("post", "La oficina de correos", "Post Office", "", "", (162, 1)),
+    ("apothecary", "La botica", "Apothecary", "", "", (162, 12)),
+    ("tailor", "La modista", "Dressmaker", "", "", (162, 23)),
+    ("library", "La biblioteca", "Library", "", "", (162, 34)),
+    ("gym", "El gimnasio", "Gym", "", "", (162, 45)),
+    ("carpenter", "La carpintería", "Carpenter's", "carpenter", "ψ", (162, 56)),
+    ("hall", "El ayuntamiento", "Town Hall", "", "", (162, 67)),
+    ("house_n", "La casa de Luna", "Luna's House", "", "", (162, 78)),
 ]
 RW, RH = 14, 10
 ROOMS = [(k, es, en, shop, keeper, (x + VW - 112, y)) for k, es, en, shop, keeper, (x, y) in ROOMS]     # rooms sit right of the world
@@ -198,8 +220,11 @@ def make_ground(grid):
     dv = 1 - np.clip(distance_transform_edt(water) / 30.0, 0, 1)
     img[water] = tones(dv * 0.85 + noise(PW, PH, 6, 3) * 0.15, WATER)[water]
 
-    # plaza cobblestones
-    plaza = tile_mask([PLAZA])
+    # cobblestones only on the raised terrace and its stairs; the old plaza round it is grass now
+    tx0, ty0, tx1, ty1 = TERRACE
+    sy0, sy1 = TERRACE_STAIRS
+    plaza = tile_mask([(tx0 - 1, ty0 - 1, tx1 + 1, ty1 + 1),            # the terrace and its walls
+                       (tx0 - 3, sy0, tx0 - 1, sy1 + 1), (tx1 + 1, sy0, tx1 + 3, sy1 + 1)])   # the two stairs
     px0, py0, px1, py1 = PLAZA[0] * T, PLAZA[1] * T, (PLAZA[2] + 1) * T, (PLAZA[3] + 1) * T
     seeds = []
     for sy in range(py0 - 6, py1 + 6, 6):
@@ -338,6 +363,117 @@ def make_ground(grid):
         d.line([X, Y + 14, X + 15, Y + 14], fill=(40, 70, 96))
         grid[dock_y][tx] = "="
     return out, water, (x - 1, dock_y)
+
+
+def clock_tower():
+    """A slim stone tower with a big white clock face and a bell."""
+    img = Image.new("RGBA", (34, 88), (0, 0, 0, 0))
+    d = ImageDraw.Draw(img)
+    d.ellipse([3, 82, 31, 87], fill=(10, 8, 6, 80))
+    d.rectangle([6, 22, 27, 85], fill=rgba((176, 166, 150)), outline=rgba((110, 100, 90)))
+    for y in range(26, 84, 6):
+        d.line([6, y, 27, y], fill=rgba((150, 140, 126)))
+    d.polygon([(3, 22), (31, 22), (17, 2)], fill=rgba((170, 70, 50)))
+    d.rectangle([12, 10, 22, 21], fill=rgba((60, 50, 44)))
+    d.ellipse([14, 12, 20, 19], fill=rgba((214, 170, 60)))                       # bell
+    d.ellipse([8, 26, 26, 44], fill=rgba((246, 242, 230)), outline=rgba((60, 50, 44)))
+    for k in range(12):
+        import math as _m
+        a = _m.radians(k * 30)
+        d.point((17 + _m.cos(a) * 7, 35 + _m.sin(a) * 7), fill=rgba((40, 30, 30)))
+    d.line([17, 35, 17, 29], fill=rgba((30, 24, 24)), width=1)
+    d.line([17, 35, 21, 37], fill=rgba((30, 24, 24)), width=1)
+    d.rectangle([13, 70, 21, 85], fill=rgba((80, 56, 40)))
+    return img, (17, 85)
+
+
+def mural_wall():
+    """A long white wall with a frame, waiting for a painting."""
+    img = Image.new("RGBA", (64, 34), (0, 0, 0, 0))
+    d = ImageDraw.Draw(img)
+    d.ellipse([2, 28, 62, 33], fill=(10, 8, 6, 70))
+    d.rectangle([1, 4, 62, 30], fill=rgba((236, 228, 210)), outline=rgba((140, 120, 96)))
+    d.rectangle([5, 8, 58, 26], outline=rgba((170, 140, 90)))
+    for x, c in ((12, (220, 80, 60)), (24, (80, 140, 220)), (36, (90, 180, 90)), (48, (240, 196, 70))):
+        d.rectangle([x, 14, x + 6, 20], fill=rgba(c))                             # paint pots waiting
+    d.rectangle([0, 1, 63, 4], fill=rgba((170, 80, 60)))
+    return img, (32, 30)
+
+
+def mailbox():
+    img = Image.new("RGBA", (16, 26), (0, 0, 0, 0))
+    d = ImageDraw.Draw(img)
+    d.rectangle([7, 12, 9, 24], fill=rgba((80, 70, 60)))
+    d.rounded_rectangle([1, 3, 15, 14], radius=3, fill=rgba((220, 170, 40)), outline=rgba((120, 90, 20)))
+    d.rectangle([4, 7, 12, 8], fill=rgba((60, 40, 20)))
+    return img, (8, 24)
+
+
+def mannequin():
+    img = Image.new("RGBA", (16, 30), (0, 0, 0, 0))
+    d = ImageDraw.Draw(img)
+    d.ellipse([3, 25, 13, 29], fill=(10, 8, 6, 70))
+    d.line([8, 18, 8, 27], fill=rgba((90, 70, 50)), width=2)
+    d.polygon([(4, 6), (12, 6), (13, 18), (3, 18)], fill=rgba((230, 214, 190)), outline=rgba((150, 130, 110)))
+    d.ellipse([5, 0, 11, 6], fill=rgba((230, 214, 190)), outline=rgba((150, 130, 110)))
+    d.line([4, 10, 12, 10], fill=rgba((200, 90, 140)))
+    return img, (8, 28)
+
+
+def desk():
+    img = Image.new("RGBA", (32, 22), (0, 0, 0, 0))
+    d = ImageDraw.Draw(img)
+    d.rectangle([1, 6, 30, 12], fill=rgba((130, 90, 56)), outline=rgba((80, 56, 34)))
+    for x in (3, 26):
+        d.rectangle([x, 12, x + 2, 20], fill=rgba((100, 70, 44)))
+    d.rectangle([6, 2, 14, 7], fill=rgba((240, 236, 220)), outline=rgba((150, 140, 120)))   # paper
+    d.line([18, 2, 22, 7], fill=rgba((60, 40, 30)))                                     # quill
+    d.ellipse([23, 3, 27, 7], fill=rgba((40, 40, 60)))                                  # ink
+    return img, (16, 20)
+
+
+def punching_bag():
+    img = Image.new("RGBA", (16, 32), (0, 0, 0, 0))
+    d = ImageDraw.Draw(img)
+    d.ellipse([3, 27, 13, 31], fill=(10, 8, 6, 70))
+    d.line([8, 0, 8, 6], fill=rgba((60, 56, 60)))
+    d.rounded_rectangle([3, 6, 13, 26], radius=4, fill=rgba((170, 50, 50)), outline=rgba((90, 24, 24)))
+    d.line([3, 12, 13, 12], fill=rgba((120, 30, 30))); d.line([3, 20, 13, 20], fill=rgba((120, 30, 30)))
+    return img, (8, 30)
+
+
+def workbench():
+    img = Image.new("RGBA", (32, 24), (0, 0, 0, 0))
+    d = ImageDraw.Draw(img)
+    d.rectangle([1, 8, 30, 13], fill=rgba((176, 130, 80)), outline=rgba((100, 70, 44)))
+    for x in (3, 26):
+        d.rectangle([x, 13, x + 2, 22], fill=rgba((120, 84, 52)))
+    d.line([6, 4, 14, 8], fill=rgba((150, 150, 160)), width=2)                         # saw
+    d.rectangle([18, 4, 21, 8], fill=rgba((110, 80, 60))); d.rectangle([22, 5, 27, 6], fill=rgba((160, 160, 170)))   # hammer
+    return img, (16, 22)
+
+
+def calendar():
+    img = Image.new("RGBA", (16, 22), (0, 0, 0, 0))
+    d = ImageDraw.Draw(img)
+    d.rectangle([2, 2, 13, 18], fill=rgba((248, 244, 234)), outline=rgba((140, 120, 100)))
+    d.rectangle([2, 2, 13, 5], fill=rgba((200, 70, 70)))
+    for y in (8, 11, 14):
+        for x in (4, 7, 10):
+            d.point((x, y), fill=rgba((80, 70, 70)))
+    return img, (8, 20)
+
+
+def games_table():
+    img = Image.new("RGBA", (32, 22), (0, 0, 0, 0))
+    d = ImageDraw.Draw(img)
+    d.ellipse([1, 4, 30, 14], fill=rgba((60, 110, 70)), outline=rgba((90, 60, 40)))
+    for x in (5, 25):
+        d.rectangle([x, 12, x + 2, 20], fill=rgba((110, 76, 50)))
+    for x, y in ((9, 7), (13, 9), (17, 7)):
+        d.rectangle([x, y, x + 2, y + 2], fill=rgba((246, 244, 236)))                  # dice
+    d.rectangle([20, 6, 25, 10], fill=rgba((240, 230, 200)), outline=rgba((150, 60, 60)))   # a card
+    return img, (16, 20)
 
 
 def stairs_up():
@@ -669,6 +805,14 @@ ROOM_STYLE = {
     "floor8": {"wall": (130, 96, 150), "dado": (190, 170, 220), "floor": "stone", "floor_col": (110, 96, 124)},
     "floor9": {"wall": (70, 72, 86), "dado": (150, 40, 46), "floor": "stone", "floor_col": (84, 86, 98)},
     "floor10": {"wall": (110, 40, 46), "dado": (240, 190, 70), "floor": "stone", "floor_col": (90, 50, 56)},
+    "post": {"wall": (244, 236, 216), "dado": (200, 160, 40), "floor": "wood", "floor_col": (150, 110, 70)},
+    "apothecary": {"wall": (232, 240, 230), "dado": (70, 140, 100), "floor": "tile", "floor_col": (190, 200, 186)},
+    "tailor": {"wall": (248, 232, 236), "dado": (190, 90, 140), "floor": "wood", "floor_col": (170, 120, 90)},
+    "library": {"wall": (226, 214, 190), "dado": (70, 90, 150), "floor": "wood", "floor_col": (120, 80, 56)},
+    "gym": {"wall": (220, 214, 206), "dado": (160, 50, 50), "floor": "wood", "floor_col": (176, 130, 80)},
+    "carpenter": {"wall": (226, 210, 180), "dado": (120, 84, 50), "floor": "wood", "floor_col": (160, 116, 70)},
+    "hall": {"wall": (236, 226, 204), "dado": (120, 40, 50), "floor": "check", "floor_col": (226, 216, 196)},
+    "house_n": {"wall": (246, 232, 214), "dado": (200, 110, 140), "floor": "wood", "floor_col": (150, 104, 66)},
     "academy": {"wall": (240, 232, 214), "dado": (150, 60, 60), "floor": "check", "floor_col": (236, 226, 206)},
     "tavern": {"wall": (214, 190, 150), "dado": (120, 70, 50), "floor": "wood", "floor_col": (130, 90, 60)},
     "mine": {"wall": (92, 80, 70), "dado": (66, 56, 48), "floor": "stone", "floor_col": (100, 90, 80)},
@@ -683,6 +827,8 @@ SHELF_GOODS = {
     "pets": ["pet_dog", "pet_cat", "pet_rabbit", "pet_parrot", "pet_turtle", "pet_hamster", "food_fish", "food_cookie"],
     "seeds": ["seed_wheat", "seed_lettuce", "seed_tomato", "seed_carrot", "seed_strawberry", "seed_grape", "seed_olive", "crop_tomato"],
     "fishing": ["item_rod", "item_rod_bamboo", "item_rod_carbon", "item_net", "fish_salmon", "fish_tuna", "fish_trout", "bait_worm"],
+    "apothecary": ["food_apple", "crop_lettuce", "crop_carrot", "item_book", "food_tart", "crop_grape", "crop_olive", "food_cheese"],
+    "library": ["item_book", "item_book", "item_book", "item_book", "item_book", "item_book", "item_book", "item_book"],
     "tower": ["spell_spark", "spell_shield", "spell_lightning", "spell_ice", "spell_heal", "spell_quake", "spell_meteor", "ench_luck"],
     "music_store": ["item_guitar", "item_flute", "item_clarinet", "item_tambourine", "item_trumpet", "item_violin", "item_guitar", "item_flute"],
 }
@@ -909,6 +1055,10 @@ def make_world():
     place((mine_img, (72, 76)), 34 * T + 8, 8 * T, (30, 6, 9, 2), "ŭ", "mine_entrance")
     grid[7][34] = "Ŭ"
     doors["mine"] = (34, 7)
+    img, anc = clock_tower()
+    place((img, anc), 50 * T, 25 * T, (49, 23, 2, 2), "ч", "clock_tower")             # on the terrace, top right
+    img, anc = mural_wall()
+    place((img, anc), 76 * T, 41 * T, (74, 40, 4, 1), "ш", "mural_wall")                # by the academy and the post office
     tower_img = Image.open(os.path.join(ART, "World", "Objects", "tower.png")).convert("RGBA")
     place((tower_img, (40, 144)), 110 * T + 8, 46 * T, (109, 44, 3, 2), "þ", "tower")    # deep in the forest
     grid[45][110] = "Þ"
@@ -1185,11 +1335,56 @@ def make_world():
             grid[oy + 4][ox + 10] = "ν"                                           # Don Cortés (tú / usted)
             rplace(notice_board(), 6, 3, "n", "notice_board", (6, 3, 1, 1))
             rplace(table(), 6, 7, "t", "table", (6, 7, 2, 1))
+        if key == "post":
+            img, anc = counter()
+            place((img, anc), (ox + 7) * T, (oy + 6) * T, (ox + 3, oy + 5, 8, 1), "K", "counter")
+            grid[oy + 4][ox + 7] = "ϒ"                                            # Doña Carta
+            rplace(mailbox(), 11, 3, "П", "mailbox", (11, 3, 1, 1))
+            rplace(crates(), 2, 7, "T", "crates", (2, 7, 1, 1))
+        if key == "apothecary":
+            img, anc = counter()
+            place((img, anc), (ox + 7) * T, (oy + 6) * T, (ox + 3, oy + 5, 8, 1), "K", "counter")
+            grid[oy + 4][ox + 7] = "ϕ"                                            # Don Remedio
+            img, anc = shelf("apothecary")
+            place((img, anc), (ox + 4) * T, (oy + 3) * T - 2, (ox + 2, oy + 2, 4, 1), "L", "shelf_apothecary")
+        if key == "tailor":
+            grid[oy + 4][ox + 9] = "ϖ"                                            # Doña Aguja
+            for tx in (3, 5):
+                rplace(mannequin(), tx, 5, "Ф", "mannequin", (tx, 5, 1, 1))
+            rplace(table(), 9, 7, "t", "table", (9, 7, 2, 1))
+        if key == "library":
+            grid[oy + 4][ox + 9] = "ϗ"                                            # Doña Flora
+            for tx in (2, 7):
+                img, anc = shelf("library")
+                place((img, anc), (ox + tx + 2) * T, (oy + 3) * T - 2, (ox + tx, oy + 2, 4, 1), "L", "shelf_library")
+            rplace(desk(), 4, 6, "Э", "desk", (4, 6, 2, 1))
+        if key == "gym":
+            grid[oy + 4][ox + 7] = "ϙ"                                            # Sargento Músculo
+            for tx in (3, 10):
+                rplace(punching_bag(), tx, 5, "Я", "punching_bag", (tx, 5, 1, 1))
+        if key == "carpenter":
+            img, anc = counter()
+            place((img, anc), (ox + 7) * T, (oy + 6) * T, (ox + 3, oy + 5, 8, 1), "K", "counter")
+            rplace(workbench(), 2, 7, "Ц", "workbench", (2, 7, 2, 1))
+            rplace(crates(), 11, 7, "T", "crates", (11, 7, 1, 1))
+        if key == "hall":
+            grid[oy + 4][ox + 4] = "ϛ"                                            # Inspectora Pista
+            grid[oy + 4][ox + 10] = "ϝ"                                           # la alcaldesa (the mayor)
+            rplace(notice_board(), 7, 3, "Ю", "quest_board", (7, 3, 1, 1))
+            rplace(desk(), 9, 7, "Э", "desk", (9, 7, 2, 1))
+        if key == "house_n":
+            grid[oy + 4][ox + 8] = "ϟ"                                            # Luna's mother
+            rplace(calendar(), 4, 3, "Щ", "calendar", (4, 3, 1, 1))
+            rplace(table(), 6, 6, "t", "table", (6, 6, 2, 1))
+            img, anc = bed()
+            place((img, anc), (ox + 11) * T + 16, (oy + 5) * T, (ox + 11, oy + 3, 2, 2), "J", "bed")
         if key == "tavern":
             img, anc = counter()
             place((img, anc), (ox + 7) * T, (oy + 6) * T, (ox + 3, oy + 5, 8, 1), "K", "counter")
             grid[oy + 4][ox + 7] = "ο"                                            # Doña Lola (bingo)
-            rplace(table(), 2, 7, "t", "table", (2, 7, 2, 1))
+            rplace(games_table(), 4, 7, "Ш", "games_table", (4, 7, 2, 1))             # dice and cards
+            grid[oy + 8][ox + 3] = "ρ"                                            # Paquita (dice)
+            grid[oy + 8][ox + 10] = "σ"                                           # Don Naipe (cards)
             rplace(table(), 10, 7, "t", "table", (10, 7, 2, 1))
             rplace(va.barrels(), 1, 3, "b", "barrels", (1, 3, 1, 1))
         if key == "mine":

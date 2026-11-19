@@ -41,7 +41,7 @@ All keys can be changed in **Esc → Opciones**.
 | M | Big map (or click the minimap) |
 | K | Spellbook: learn and upgrade spells, and choose each spell's slot on the bar |
 | **1 2 3 4 5 6** | **Cast the spell in that slot** of the spell bar (the six squares above the XP bar). You can also click a slot |
-| Left click | Read the Spanish name of anything (click the sign to close it); a shop's menu board opens the shop |
+| Hold left click (a quarter of a second) | Read the Spanish name of anything (a quick click closes the sign); a shop's menu board opens the shop |
 | Right click | Attack animals / chop trees (cursor becomes a fist); on a door: go in |
 | Mouse wheel | Zoom in / out |
 | Esc | Menu: Resume, Options (keys, music volume), Exit Game |
@@ -108,7 +108,7 @@ Every XP gain goes to a **skill** and to your **character level**.
 |---|---|
 | Vocabulario (Vocabulary) — archery, El intruso | Cocina (Cooking) — *not used yet* |
 | Gramática (Grammar) — fishing | Pesca (Fishing) — fishing |
-| Lectura (Reading) — left-click reading | Agricultura (Farming) — *not used yet* |
+| Lectura (Reading) — click-and-hold reading | Agricultura (Farming) — *not used yet* |
 | Comprensión (Listening) — *not used yet* | Comercio (Trading) — buying |
 | Ortografía (Spelling) — mining (spelling words) | Artesanía (Crafting) — *not used yet* |
 | Conversación (Conversation) — *not used yet* | Exploración (Exploration) — *not used yet* |
@@ -209,7 +209,7 @@ Spoken audio for new words is made by `Tools/audio/generate_speech.py` (needs th
 | **Tiro con arco** (Archery) | Archery range (north-east), Don Felipe | English word shown; shoot the target with the Spanish word (an arrow flies to it). 8 rounds, 3 arrows, timer. Hint (2 mana) removes a wrong target. A bow equipped gives more time. | 4 gold per hit (+⅓ in Lexa), XP |
 | **La pesca** (Fishing) | Pond (south) or river; needs a rod from the fishing shop | Wait, strike when the bobber dips, then reel the fish in word by word. See [Fishing](#fishing). | 17 kinds of fish, gold + Lexa, XP |
 | **El intruso** (Odd one out) | Tomás the woodcutter, or the lessons window | Four words: three from a topic, one not. Click the intruder. 6 rounds. | 3 gold per correct (+⅓ in Lexa), XP |
-| **Reading** | Anywhere | Left-click anything to see its Spanish name; globe for English; speaker to hear it. | Reading XP |
+| **Reading** | Anywhere | Hold the left mouse button on anything to see its Spanish name; globe for English; speaker to hear it. | Reading XP |
 | **Tree chopping** | Any tree | Right-click: cracks appear, tree shakes, breaks after 6 damage (fist 1, hatchet 2, axe/battle axe 3 per hit). Regrows in 3 s. Orange trees sometimes drop oranges. | Wood (sell 4), XP |
 | **Combat** | Forest (wolves), olive grove (wild dogs) | Right-click an animal to hit it; bows shoot arrows. They fight back once hit. | Gold, wolf pelts, XP |
 | **Shopping** | 6 shops (inside) | Buy tab and Sell tab. | Trading XP |
@@ -236,7 +236,19 @@ Your **lesson choice** (L key: a topic and a level, Principiante → Experto) de
 | **Vocabulary by topic** | The **scarecrow** in the wheat fields; Luna; the archery range; Tomás | La cosecha de palabras; Las parejas; Tiro con arco; El intruso |
 | **Building sentences** | Pond, river, lake; the music school | La pesca; La música |
 | **Conversation** (answering people) | Six specialists around the world | Reply tiles |
-| **Spelling** | The mine and the hills; the spellbook | La mina; Hechizos |
+| **Spelling** | The mine and the hills; the spellbook; the town hall desk | La mina; Hechizos; La palabra del día |
+| **Telling the time**, routine, reflexive verbs (me levanto) | Maese Segundo at the **clock tower**; **Luna's house** | El reloj de la plaza; El día de Luna |
+| **Commands** (¡salta!, corta, ¡agáchate!) | Luna in the plaza; Carmen's **kitchen**; the **gym** | Simón dice; La cocina; El gimnasio |
+| **The body**, "me duele", tener / estar + state | Don Remedio in **La Botica** | La botica |
+| **Where things are** (prepositions of place) | Luna; the **mural wall**; the **carpenter** | El escondite; El mural; Mi casa |
+| **Colours, clothes, adjective agreement** (roja, rojos) | Doña Aguja in **La Modista**; the mural | La modista; El mural |
+| **Agreement and verb forms** in play (el lobo ataca / los lobos atacan) | Don Naipe in the **tavern** | Baraja de runas |
+| **Question words and the past** (pretérito vs imperfecto) | Inspectora Pista in the **town hall** | El detective |
+| **Reading stories**, past tenses, connectors | Doña Flora in **La Biblioteca** | La biblioteca |
+| **Big numbers** (to 9,999) and prices | The pedlar in the plaza; Paquita in the tavern | El regateo; Los dados mentirosos |
+| **Listening** (the Spanish voice) | Don Pregón in the plaza | El pregonero |
+| **Directions and addresses** | Doña Carta at **Correos** | El cartero |
+| **Writing letters**, tú vs usted, gustar | Doña Carta / the mailbox at **Correos** | La carta |
 | **Everything, as a test** | La Ciudadela del Sol | The ten bosses |
 
 **Every activity:**
@@ -258,8 +270,27 @@ Your **lesson choice** (L key: a topic and a level, Principiante → Experto) de
 | **Regar** (watering) | Your vegetable patch | "¿Cómo se dice...?" per plot | **Words** of your topic and level | Faster crops, Farming XP |
 | **La mina** (mining) | The mine, the hills | Spell / article / fill the gap / pick the word | **Words** and **sentences** of your topic and level | Ores, gems, relics; Mining + Spelling XP |
 | **Jefes** (boss fights) | Inside La Ciudadela del Sol | A unit test: 8–17 right answers to win | Half the floor's own topic; half **all your words and sentences at the floor's level** | Gold, Lexa, Combat XP, a grade |
-| **Leer** (reading) | Left-click anything | See the Spanish name | Names of things in the world | Reading XP |
+| **Leer** (reading) | Hold left click on anything | See the Spanish name | Names of things in the world | Reading XP |
 | **Hechizos** (spells) | Keys 1–6 | Spell the spell's word letter by letter | The 7 spell words | Magic XP |
+| **Simón dice** | Luna (choose it after talking to her) | Played in the world, with your own controls: a banner shows a command ("Simón dice: ¡Salta!") and you do it: jump (Space), crouch (Shift), look a way, walk, run, keep still, go to the fountain. If Simón didn't say it, don't! 12 rounds, 3 lives | Commands (tú; usted forms from level 3, negative commands from level 4) | 3 gold per point; Listening + Grammar XP |
+| **El escondite** (hide and seek) | Luna | She hides in the village and says where ("Estoy detrás del pozo"). Walk to her within 60 s. 3 rounds | Prepositions of place | Gold; Exploration + Vocabulary XP |
+| **El cartero** (the postman) | Doña Carta at Correos | 5 letters in 150 s; each address is written in Spanish ("la casa que está al lado de la panadería"). Walk to the right door | Places, prepositions, directions | Gold per letter; Exploration + Reading XP |
+| **El pregonero** (the town crier) | Don Pregón in the plaza | He speaks the news aloud (the Spanish voice); the text shows for 8 s (5 s from level 4). Then 4 questions about what he said | Listening; days, places, prices | Gold; Listening XP |
+| **El reloj de la plaza** | Maese Segundo, or the clock tower (E) | He says a time ("Son las tres menos cuarto"); drag the clock's hands and ring the bell. 8 times | Telling the time: en punto / y media (levels 1–2), y / menos cuarto (3), every 5 minutes (4–5) | 5 gold per right time; Listening + Vocabulary XP |
+| **La cocina de Carmen** | Carmen (choose "Cocinar conmigo"), or the bakery oven (E) | A recipe written as commands ("Corta dos tomates"). Click the ingredient, then the tool, as many times as it says. 3 mistakes burn it. 7 recipes by level | Commands, food, numbers | **The dish** (salad, fried eggs, fish soup, bread, tortilla, apple tart, gazpacho: better food than shops sell); Cooking + Grammar XP |
+| **La botica** (the apothecary) | Don Remedio, Calle Nueva | A patient says what's wrong ("Me duelen los pies", "Estoy mareado"). Click that part of the body, then the two herbs the prescription names. 6 patients | The body; me duele / me duelen; tengo + noun; estoy + state | Gold; a health potion at 4/6, a mana potion at 6/6; Vocabulary + Crafting XP |
+| **La modista** (the dressmaker) | Doña Aguja, Calle Nueva (or the mannequin) | A customer orders ("Quiero una falda roja y unos guantes negros"). Pick each garment, then the dye pot whose label agrees with it (rojo / roja / rojos / rojas). 3 customers | Clothes, colours, adjective agreement | Gold; Vocabulary + Crafting XP |
+| **El mural** | Maestro Pincel, at the wall by Correos | 12 instructions ("Pinta de verde el árbol que está a la izquierda de la casa"). Pick a colour, click the part of the picture | Colours, prepositions of place | Gold; Reading + Crafting XP |
+| **El regateo** (haggling) | Tío Trapos, the pedlar in the plaza | He sells one rare item and names his price **in words** ("ochocientos cincuenta"). Set your offer with the buttons; his reply tells you how close you are. 5 patience; insults cost 2 | Numbers to 9,999 | The item at your price; Trading + Listening XP |
+| **El gimnasio** (the gym) | Sargento Músculo or the punching bag, Calle Nueva | He shouts the next move: "¡Izquierda!" (A / ←), "¡Derecha!" (D / →), "¡Agáchate!" (S / ↓), "¡Golpea!" (Space). Trick calls like "¡No te agaches!" mean do nothing. 20 calls, getting faster | Commands, quick reading | **15+ right = +1 Fuerza** (Strength: +3% attack each); Combat XP |
+| **El detective** | Inspectora Pista, in the town hall | Ask each suspect ¿Dónde estabas? ¿Cuándo? ¿Con quién? ¿Qué viste?. Answers go in your notebook; click the **two notes that can't both be true**. 3 cases (the third turns on estaba / estuve) | Question words, past tenses | 60 gold + 5 Lexa per new case; the **detective's hat** (case 2); Reading + Grammar XP |
+| **La biblioteca** (library) | Doña Flora, Calle Nueva | Read a tale of the valley, then click its sentences in order, then answer one question. 6 tales | Reading, imperfecto and pretérito, connectors | Gold; **+1 Intelligence for every 3 tales**; Reading XP |
+| **La palabra del día** (word of the day) | The desk in the town hall or library, or Doña Flora | Guess the 5-letter word in 6 tries (type or click). Green = right place, yellow = elsewhere, grey = not in it. One reward a day (real days); after that, practice words | Spelling, words up to your level | Lexa growing with your **streak** of days; Spelling XP |
+| **El día de Luna** | Luna's mother, or the calendar, in Luna's house | Luna's mother describes her day with times ("Luna se levanta a las siete y media..."). Put each card ("Me levanto", "Desayuno", "Me acuesto") on its hour | Routine, reflexive verbs, the time | Gold, sweets for a perfect day; Grammar + Reading XP |
+| **La carta** (the letter) | Doña Carta, or the mailbox at Correos | A pen pal writes; build your reply from parts: greeting, answers, goodbye. Friends need tú ("Querida Ana"), grown-ups usted ("Estimado señor") | Tú / usted, gustar, letter phrases | Gold, Lexa; Conversation + Spelling XP |
+| **Mi casa** (furnishing) | Don Serrucho or the workbench, in the carpentry | He reads where each piece goes ("La silla va a la izquierda de la mesa"). Click the square on the room plan (window at the top, door at the bottom). New layout every time | Furniture words, prepositions (a la izquierda / derecha de, delante de, detrás de, en el centro, en la esquina) | Gold; Crafting + Vocabulary XP |
+| **Los dados mentirosos** (liar's dice) | Paquita at the games table in the tavern | You and two regulars roll 5 hidden dice. Raise the bid ("Hay tres cincos": at least three fives on the whole table) or say "¡No te creo!". Whoever was wrong loses a die. Last with dice wins | Numbers, plurals (cincos, seises), hay | 40 gold for a win; Listening + Conversation XP |
+| **Baraja de runas** (rune cards) | Don Naipe at the games table in the tavern | A card duel made of words: nouns are creatures (attack ⚔ / health ♥), adjectives boost them **only in the agreeing form**, verbs act **only in the matching form** (ataca / atacan). A wrong form fizzles. Bring the rival's 20 rune stones to 0. 4 rivals, each harder | Gender and number agreement, present-tense verb forms | 30–75 gold per win; Grammar XP |
 
 ## Fishing
 
@@ -360,7 +391,7 @@ The world is 112 × 72 tiles, plus 7 interiors.
 
 | Building | Inside? | Notes |
 |---|---|---|
-| La plaza | — | The town square. In the middle is a **raised stone terrace** with the rune fountain on top; stairs go up at its west and east ends. Two park benches you can sit on (E). |
+| La plaza | — | The town square: a **raised stone terrace** with the rune fountain on top, on open grass; stairs go up at its west and east ends. Two park benches you can sit on (E). |
 | Panadería (bakery) | Yes | Carmen; oven; 11 baked goods |
 | Dulcería (candy shop) | Yes | Paco; 11 sweets |
 | Tienda (general store) | Yes | Doña Elena; rods, book, clothes, jewellery, basic food |
@@ -375,11 +406,20 @@ The world is 112 × 72 tiles, plus 7 interiors.
 | La Torre Rúnica (Rune Tower) | Yes | Round stone tower with glowing rune windows and a "Runas" sign, in its own clearing deep in the forest (take the forest path south from the bridge, then the little path east). Doña Runa and **el altar rúnico**: enchant your weapons and armour |
 | Tu casa (your house) | Yes | Bed (sleep), fireplace, table, shelf, rug |
 | Iglesia (church) | No | "Closed today" |
-| Ayuntamiento (town hall) | No | "Closed, come back tomorrow" |
-| Taberna (tavern) | Yes | Doña Lola's bingo (numbers); tables and barrels |
+| Ayuntamiento (town hall) | Yes | North street, by the plaza. The mayor Doña Clara, Inspectora Pista (the detective), **el tablón** (the quest board with 4 daily quests), the word-of-the-day desk |
+| Taberna (tavern) | Yes | Doña Lola's bingo (numbers); **the games table** with Paquita (liar's dice) and Don Naipe (rune cards) |
+| Correos (post office) | Yes | North-east street, by the music shop. Doña Carta: El cartero and La carta; the **mailbox** |
+| La carpintería (carpentry) | Yes | Beside Correos. Don Serrucho: furnishing (Mi casa) and tools (sticks, axes, wooden shield); the workbench |
+| La biblioteca (library) | Yes | **Calle Nueva** (the new street south of the plaza), west end. Doña Flora: tales and the word of the day |
+| La botica (apothecary) | Yes | Calle Nueva. Don Remedio: patients and potions |
+| La modista (dressmaker) | Yes | Calle Nueva. Doña Aguja and her mannequins |
+| El gimnasio (gym) | Yes | Calle Nueva, east end. Sargento Músculo and the punching bags |
+| La torre del reloj (clock tower) | No | On the plaza terrace. Maese Segundo stands beside it |
+| El muro del mural (mural wall) | No | By Correos. Maestro Pincel paints here |
+| La casa de Luna (Luna's house) | Yes | North-west, the neighbour's house. Luna's mother and the calendar |
 | La Academia (academy) | Yes | South street, east end (where the Rune Tower used to be). Sera y Estela (ser/estar) and Don Cortés (tú/usted); a lesson board |
 | La Ciudadela del Sol | Yes (10 halls) | The dungeon: walk in, floor by floor |
-| Neighbours' houses (×2) | No | "Nobody is home" |
+| Neighbours' house | No | "Nobody is home" |
 | Granero (barn), Molino (windmill), Gallinero (chicken coop) | No | Farm buildings |
 
 ## People (NPCs)
@@ -414,6 +454,25 @@ The world is 112 × 72 tiles, plus 7 interiors.
 | Don Ernesto | el minero (miner) | Outside the mine | Sells pickaxes and the miner's helmet; explains mining |
 | Marina | la pescadera (fishmonger) | Inside the fishing shop | Fishing shop; tips about rods and bait |
 | Doña Runa | la encantadora (enchantress) | Inside La Torre Rúnica | Opens the enchanting altar |
+| Maese Segundo | el relojero (clockmaker) | Plaza terrace, by the clock tower | El reloj de la plaza |
+| Don Pregón | el pregonero (town crier) | The plaza | El pregonero |
+| Tío Trapos | el buhonero (pedlar) | The plaza | El regateo |
+| Maestro Pincel | el pintor (painter) | By the mural wall near Correos | El mural |
+| Doña Carta | la cartera (postmistress) | Inside Correos | El cartero; La carta |
+| Don Serrucho | el carpintero (carpenter) | Inside the carpentry | Mi casa; sells tools |
+| Doña Flora | la bibliotecaria (librarian) | Inside the library | La biblioteca; La palabra del día |
+| Don Remedio | el boticario (apothecary) | Inside La Botica | La botica; sells potions |
+| Doña Aguja | la modista (dressmaker) | Inside La Modista | La modista |
+| Sargento Músculo | el entrenador (trainer) | Inside the gym | El gimnasio |
+| Inspectora Pista | la detective | Inside the town hall | El detective |
+| Doña Clara | la alcaldesa (mayor) | Inside the town hall | The quest board (daily quests) |
+| Doña Sol | la madre de Luna (Luna's mother) | Inside Luna's house | El día de Luna |
+| Paquita | la jugadora de dados (dice player) | The tavern's games table | Los dados mentirosos |
+| Don Naipe | el jugador de cartas (card player) | The tavern's games table | Baraja de runas |
+
+**People with more than one activity** show a small menu after they talk: Luna (pairs, Simón dice, hide and seek),
+Carmen (buy bread, or cook), Doña Carta (deliver letters, or answer one), Don Remedio (patients, or buy potions),
+Doña Flora (a tale, or the word of the day), Don Serrucho (furnish, or buy tools).
 
 People cannot be attacked.
 
@@ -1017,8 +1076,50 @@ One enchantment per item (a different one replaces it); ranks I–III cost **100
 | Vampiro | Weapons | Heal 1 HP per hit (2 in battle) |
 | Suerte (luck) | Weapons or armour | +10% Lexa from everything |
 
+## Quests (J)
+
+WoW-style quests. People with a **yellow !** over their head have a quest for you; a **grey !** means they will
+have one at a higher level; a **?** means you can hand one in. Talk to them (E), read the quest (English, with the
+key Spanish in purple) and press **Aceptar**. Objectives fill in by themselves as you play; the tracker under the
+minimap shows your next steps, **? name** (who to hand each quest in to; yellow when it's ready) and up to two
+**! quest · name** lines (quests you can pick up, and from whom). **Click any tracker entry** to open it in the quest
+log; the globe button there switches the title and objectives to English. **J** opens the quest log (Activas /
+Hechas, Seguir = pin to the tracker, Abandonar). Rewards: XP (a share of the level: S 10%, M 20%, L 35%, XL 60%), gold, sometimes Lexa and an item.
+
+- The first quest starts by itself when you arrive (go and talk to Abuela Rosa).
+- **About 80 story and activity quests** so far, from "Un extraño en Valdeluz" to "El Rey Demonio" (the full list of
+  124 is planned in [EXPANSION_PLAN.md](EXPANSION_PLAN.md) section 6).
+- Each boss has a **"La preparación"** quest and will only fight once you've played that floor's training
+  activities (Sabia tells you which are missing).
+- **Daily quests:** the board in the town hall (el tablón, or the mayor) offers **4 dailies a day** from a pool of 10
+  (word of the day, cook, catch fish, fell trees, deliver letters, defeat monsters, cure patients, the news, read a
+  tale, win at dice). They reset each real day; unfinished ones expire.
+
+## Spanish audio
+
+Every Spanish line can be heard (the speaker buttons, the crier, and anything else that speaks).
+- **Recorded clips** (about 1,450) for the level-1 words, dialogue, items, villagers and places: they play instantly.
+- **Everything else is spoken live** by the Windows Spanish voice (Settings → Time & language → Speech → add Spanish),
+  then saved, so each sentence is only generated once.
+- **The new activities talk:** Simón's commands, Luna's hiding places, the postman's addresses, the clock times, Carmen's
+  recipe steps, the patients, the customers, the painter, the pedlar, the gym calls, the suspects, Luna's mother, the
+  carpenter, the dice players' bids and the word of the day at the end are all spoken. The library tale, the pen-pal
+  letters, the clock and the patients also have a 🔊 button to hear them again.
+
+## Potions, dishes and strength
+
+| Item | How to get it | Effect |
+|---|---|---|
+| La poción de salud (health potion) | Don Remedio's shop (40 gold) or curing 4+ patients | +15 HP |
+| La poción de maná (mana potion) | Don Remedio's shop (40 gold) or curing all 6 | +8 mana |
+| El elixir | Don Remedio's shop (140 gold, level 15) | +40 HP, +20 mana |
+| La ensalada, los huevos fritos, la sopa de pescado, la tortilla de patatas, el gazpacho | Cooked in Carmen's kitchen | +30 to +70 hunger (better than shop food) |
+
+Click a potion in the bag to drink it. **Fuerza** (Strength) is a stat raised at the gym (+1 for 15 of 20): each
+point adds 3% to your attack with fists and weapons. It shows in your profile.
+
 ## Not built yet
 
-Quests and story scenes (the storyline itself is written in [STORY.md](STORY.md)), the gym and strength,
-gear upgrades (+1…+10), durability, repairs, music in battle, and Spanish voice recordings.
-These are all in [PLANNER.md](PLANNER.md).
+The five new zones (the harbour, the mountains, the ruins, the fair and the island) and their activities, the rest
+of the planned quests, collections, story scenes, gear upgrades (+1…+10), durability, repairs and music in battle.
+These are all in [PLANNER.md](PLANNER.md) and [EXPANSION_PLAN.md](EXPANSION_PLAN.md).

@@ -26,7 +26,8 @@ namespace LLG
             var weapon = GameState.EquippedWeapon();
             int basePower = (weapon?.power ?? 1) + Magic.WeaponBonus();
             var skill = weapon != null && weapon.ranged ? SkillType.Archery : SkillType.Combat;
-            return basePower * (1 + 0.04f * (PlayerLevel - 1)) * (1 + 0.01f * (GameState.Data.skills.Get(skill).level - 1));
+            return basePower * (1 + 0.04f * (PlayerLevel - 1)) * (1 + 0.01f * (GameState.Data.skills.Get(skill).level - 1))
+                * (1 + 0.03f * GameState.Data.stats.strength);
         }
 
         /// <summary>Chance of a critical hit (double damage): 5%, +3% per Suerte rune rank worn, +0.2% per Combat level (max 40%).</summary>

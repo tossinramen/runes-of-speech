@@ -185,6 +185,7 @@ namespace LLG
 
         void Finish()
         {
+            Quests.Score("archery", hits);
             playing = false;
             range.SetActive(false);
             hintButton.gameObject.SetActive(false);

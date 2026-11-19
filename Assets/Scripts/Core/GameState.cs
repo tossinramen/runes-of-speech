@@ -37,7 +37,22 @@ namespace LLG
         public List<SpellRank> spells = new List<SpellRank>();  // spells you know (K) and their rank
         public string preparedSpell = "";                       // (old saves) the spell battles used
         public List<string> spellSlots = new List<string>();    // the action bar: 6 slots, cast with keys 1-6
+        public List<QuestState> quests = new List<QuestState>(); // quests in progress
+        public List<int> questsDone = new List<int>();           // quests handed in
+        public List<int> questsTracked = new List<int>();        // pinned to the tracker
+        public List<string> activitiesPlayed = new List<string>();   // every activity played at least once (bosses check this)
+        public List<string> peopleMet = new List<string>();      // villagers talked to
         public List<EnchantEntry> enchants = new List<EnchantEntry>();   // runes on your weapons and armour
+        // expansion activities
+        public string wordDate = "";                             // the last day the word of the day was solved (yyyy-MM-dd)
+        public int wordStreak;                                   // days in a row
+        public List<int> casesSolved = new List<int>();          // detective cases (1, 2, 3)
+        public List<int> talesRead = new List<int>();            // library tales finished
+        public List<int> lettersAnswered = new List<int>();      // pen pals answered
+        public List<string> furniture = new List<string>();      // carpenter rooms finished
+        public string dailyDate = "";                            // the day the town hall board was last refreshed
+        public List<int> dailyDone = new List<int>();            // daily quests finished on that day
+        public int diceWins, cardWins;                           // tavern games won
     }
 
     /// <summary>The running game: the save data, the loaded language, inventory and helper actions.</summary>
@@ -186,8 +201,17 @@ namespace LLG
             switch (item.kind)
             {
                 case ItemKind.Food:
+                    Quests.Count("eat", item.id);
                     stats.Eat(item.power);
                     Say("¡Qué rico! " + Capital(item.spanish) + "  +" + item.power);
+                    RemoveAt(index);
+                    break;
+                case ItemKind.Potion:
+                    // power = HP healed, mana = mana restored
+                    if (item.power > 0) stats.Heal(item.power);
+                    if (item.mana > 0) stats.RestoreMana(item.mana);
+                    Quests.Count("potion", item.id);
+                    Say("Bebes " + item.spanish + ".  " + (item.power > 0 ? "+" + item.power + " PV " : "") + (item.mana > 0 ? "+" + item.mana + " maná" : ""));
                     RemoveAt(index);
                     break;
                 case ItemKind.Book:
@@ -203,6 +227,7 @@ namespace LLG
                     break;
                 case ItemKind.Pet:
                     Data.pet = Data.pet == item.id ? "" : item.id;
+                    if (Data.pet != "") Quests.Count("pet");
                     Say(Data.pet == "" ? "Tu mascota descansa." : "¡" + Capital(item.spanish) + " te sigue!");
                     Changed();
                     break;
@@ -245,6 +270,7 @@ namespace LLG
             s.id = old;
             s.count = string.IsNullOrEmpty(old) ? 0 : 1;
             Say("Llevas " + item.spanish + ".");
+            Quests.Count("equip", item.slot.ToString());
             Changed();
         }
 

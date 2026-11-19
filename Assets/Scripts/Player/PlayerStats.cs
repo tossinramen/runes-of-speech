@@ -22,6 +22,7 @@ namespace LLG
         public int gold;           // oro, everyday money for the shops
         public bool goldGiven;     // old saves get their starting gold once
         public int intelligence;   // +1 per book: +1 max mana and +5% XP each
+        public int strength;       // +1 per good gym session (GymGame): +3% attack each
 
         public event Action Changed;
 

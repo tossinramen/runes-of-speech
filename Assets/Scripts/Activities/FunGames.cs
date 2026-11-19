@@ -132,6 +132,8 @@ namespace LLG
             int marks = 0;
             foreach (bool m in marked) if (m) marks++;
             if (won) GameState.Reward(30 + (deck.Count - called.Count) * 2, 3);
+            Quests.Score("bingo", marks);
+            if (won) Quests.Count("win", "bingo");
             GameState.AddXp(SkillType.Vocabulary, Lessons.Xp(marks * 2 + (won ? 10 : 0)));
             GameState.AddXp(SkillType.Listening, Lessons.Xp(marks));
             GameState.Save();
@@ -232,6 +234,7 @@ namespace LLG
         void Finish()
         {
             GameState.Reward(Mathf.Max(8, 44 - turns * 2), 2);
+            Quests.Score("pairs", 8);
             GameState.AddXp(SkillType.Vocabulary, Lessons.Xp(16));
             GameState.AddXp(SkillType.Reading, Lessons.Xp(8));
             GameState.Say("¡Todas las parejas en " + turns + " turnos!");
@@ -318,6 +321,7 @@ namespace LLG
             playing = false;
             topicText.text = lives > 0 ? "¡Buena cosecha! " + score + " palabras" : "Se acabó... " + score + " palabras";
             GameState.Reward(score * 3, 1 + score / 6);
+            Quests.Score("harvestgame", score);
             GameState.AddXp(SkillType.Vocabulary, Lessons.Xp(score * 2));
             GameState.AddXp(SkillType.Farming, Lessons.Xp(score));
             GameState.Save();
@@ -545,6 +549,8 @@ namespace LLG
         {
             int n = spec.lines.Length;
             GameState.Reward(Mathf.Max(4, n * 5 - mistakes), 2);
+            Quests.Count("convo", spec.marker.ToString());
+            Quests.Played("convo");
             GameState.AddXp(SkillType.Conversation, Lessons.Xp(n * 8));
             bool gift = mistakes <= 2 && !string.IsNullOrEmpty(spec.gift) && (!giftReady.TryGetValue(spec.marker, out float ready) || Time.time >= ready);
             if (gift)

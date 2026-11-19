@@ -121,7 +121,7 @@ namespace LLG
             {
                 var (item, count, bagIndex) = entries[i];
                 var pos = new Vector2(-198 + (i % Columns) * 132, top - (i / Columns) * 62);
-                bool once = item.kind != ItemKind.Food && item.kind != ItemKind.Book && item.kind != ItemKind.Material && item.kind != ItemKind.Bait;
+                bool once = item.kind != ItemKind.Food && item.kind != ItemKind.Book && item.kind != ItemKind.Material && item.kind != ItemKind.Bait && item.kind != ItemKind.Potion;
                 bool owned = !selling && once && GameState.Has(item.id);
                 bool locked = !selling && !owned && item.level > playerLevel;
                 int price = selling ? item.sellPrice : item.price;
@@ -163,6 +163,9 @@ namespace LLG
                 return;
             }
             stats.AddGold(-item.price);
+            Quests.Count("buy", item.id);
+            Quests.Count("buykind", item.kind.ToString());
+            if (item.kind == ItemKind.Pet && string.IsNullOrEmpty(GameState.Data.pet)) Quests.Count("pet");
             if (item.kind == ItemKind.Pet && string.IsNullOrEmpty(GameState.Data.pet)) GameState.Data.pet = item.id;
             GameState.AddXp(SkillType.Trading, 2);
             feedback.Set("¡Gracias! Compraste " + item.spanish + ".", "Thank you! You bought: " + item.english + ".");
@@ -176,6 +179,7 @@ namespace LLG
             if (item == null) return;
             GameState.RemoveAt(bagIndex);
             GameState.Data.stats.AddGold(item.sellPrice);
+            Quests.Count("sell", item.id);
             if (GameState.Data.pet == item.id && !GameState.Has(item.id)) GameState.Data.pet = "";
             feedback.Set("Vendiste " + item.spanish + " por " + item.sellPrice + " " + GameConfig.GoldName + ".", "You sold: " + item.english + " for " + item.sellPrice + " gold.");
             GameState.Save();

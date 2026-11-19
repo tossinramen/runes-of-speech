@@ -222,6 +222,8 @@ namespace LLG
             cue.text = "¡Forjaste " + made.Split('(')[0].Trim() + "!";
             english.text = made;
             GameState.Reward(score * 5, score / 4);
+            Quests.Score("forge", heat > 0 ? score : 0);
+            if (heat > 0) Quests.Count("win", "forge");
             GameState.AddXp(SkillType.Grammar, Lessons.Xp(rightPicks * 5));
             GameState.AddXp(SkillType.Crafting, Lessons.Xp(score));
             result.text = "Formas correctas: " + rightPicks + "/" + Rounds + "   Calidad: " + score + "/15";
@@ -344,6 +346,8 @@ namespace LLG
             playing = false;
             sentence.text = "¡Tiempo! Aciertos: " + correct;
             GameState.Reward(correct * 3 + best * 2, 1 + correct / 5);
+            Quests.Score("serestar", correct);
+            Quests.Score("serestarstreak", best);
             GameState.AddXp(SkillType.Grammar, Lessons.Xp(correct * 3));
             GameState.Save();
         }
@@ -447,6 +451,7 @@ namespace LLG
             who.text = lives > 0 ? "¡Qué educación! " + correct + "/10" : "Demasiados errores... " + correct + " aciertos";
             english.text = "";
             GameState.Reward(correct * 4, 1 + correct / 4);
+            Quests.Score("courtesy", correct);
             GameState.AddXp(SkillType.Conversation, Lessons.Xp(correct * 4));
             GameState.AddXp(SkillType.Grammar, Lessons.Xp(correct * 2));
             GameState.Save();
@@ -542,6 +547,7 @@ namespace LLG
             noun.text = "¡Tiempo! Aciertos: " + correct;
             english.text = "";
             GameState.Reward(correct * 2 + best, 1 + correct / 6);
+            Quests.Score("articles", correct);
             GameState.AddXp(SkillType.Vocabulary, Lessons.Xp(correct * 2));
             GameState.AddXp(SkillType.Grammar, Lessons.Xp(correct));
             GameState.Save();

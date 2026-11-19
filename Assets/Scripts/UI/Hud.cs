@@ -108,9 +108,13 @@ namespace LLG
             nameLevel = UIFactory.Label("Name", frame, new Vector2(BarX, 11), new Vector2(BarWidth - 6, 16), "", Color.white);
             nameLevel.resizeTextMaxSize = 12;
             hpTrail = Bar("HpTrail", -5, 12, new Color32(250, 230, 150, 255), out hpFill, new Color32(206, 52, 52, 255));
-            hpText = UIFactory.Label("Hp", frame, new Vector2(BarX, -5), new Vector2(BarWidth, 13), "", Color.white);
+            // the box is taller than the bar so the font never has to shrink to fit (it was shrinking to 9 px)
+            hpText = UIFactory.Label("Hp", frame, new Vector2(BarX, -5), new Vector2(BarWidth, 20), "", Color.white);
             hpText.resizeTextMaxSize = 12;
             UIFactory.Outline(hpText);
+            var shadow = hpText.gameObject.AddComponent<Shadow>();          // a second, offset edge makes it read thicker
+            shadow.effectColor = new Color32(70, 20, 20, 255);
+            shadow.effectDistance = new Vector2(1, -2);
             Bar("Mana", -15, 4, Color.clear, out manaFill, new Color32(64, 120, 220, 255));
             manaText = UIFactory.Label("ManaText", frame, Vector2.zero, Vector2.zero, "", Color.white);
             manaText.gameObject.SetActive(false);
@@ -173,7 +177,7 @@ namespace LLG
             img.pixelsPerUnitMultiplier = 2;
             img.raycastTarget = false;
             UIFactory.Img("Icon", img.rectTransform, new Vector2(-38, 0), new Vector2(12, 12), Color.white, UIFactory.LoadSprite(icon));
-            return UIFactory.Label("Amount", img.rectTransform, new Vector2(8, 1), new Vector2(76, 18), "", UIFactory.Ink, TextAnchor.MiddleCenter, 16);
+            return UIFactory.Label("Amount", img.rectTransform, new Vector2(8, 1), new Vector2(76, 18), "", UIFactory.Ink, TextAnchor.MiddleCenter, 14);
         }
 
         /// <summary>A bar in the unit frame: dark background, an optional trail and a coloured fill.</summary>

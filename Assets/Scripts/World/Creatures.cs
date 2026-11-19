@@ -172,6 +172,7 @@ namespace LLG
             int coins = kind == "wolf" ? Combat.GoldReward(6, 12, level) : Combat.GoldReward(3, 8, level);
             GameState.AddGold(coins);
             GameState.AddXp(SkillType.Combat, Combat.XpReward(xp, level));
+            Quests.Count("kill", kind, 1, level);
             GameState.Say("¡Derrotaste a " + spanish.ToLower() + "!");
             if (kind == "wolf" && Random.value < 0.6f) village.DropItem("pelt", Position);
         }
@@ -417,6 +418,7 @@ namespace LLG
                 for (int i = 0; i < pieces; i++)
                     village.DropItem("wood", t.obj.basePos + new Vector2(Random.Range(-0.6f, 0.6f), -0.6f));
                 GameState.AddXp(SkillType.Woodcutting, 6);
+                Quests.Count("chop");
             }
             return true;
         }

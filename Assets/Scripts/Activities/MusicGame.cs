@@ -84,6 +84,7 @@ namespace LLG
         {
             if (round >= Rounds)
             {
+                Quests.Score("music", wins);
                 int reward = wins * 5;
                 info.Set("¡Concierto terminado! Versos: " + wins + "/" + Rounds + "  +" + reward + " " + GameConfig.GoldName,
                     "Concert over! Verses: " + wins + "/" + Rounds + "  +" + reward + " " + GameConfig.GoldName);

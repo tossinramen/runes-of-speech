@@ -4,7 +4,7 @@ using UnityEngine;
 
 namespace LLG
 {
-    public enum ItemKind { Rod, Weapon, Gear, Book, Food, Pet, Material, Instrument, Seed, Bait, Tackle, Tool }
+    public enum ItemKind { Rod, Weapon, Gear, Book, Food, Pet, Material, Instrument, Seed, Bait, Tackle, Tool, Potion }
 
     /// <summary>The equipment slots on the character sheet (U). "None" = cannot be worn.</summary>
     public enum EquipSlot { None, Hat, Necklace, Cloak, Chest, Legs, Wrists, Primary, Secondary }
@@ -25,7 +25,7 @@ namespace LLG
         public string projectile;  // ranged weapons: what flies (item_arrow, item_stone, item_bullet)
         public int tier;           // rods: the rarest kind of fish they can land (1 common ... 5 legendary)
 
-        public bool Stacks => kind == ItemKind.Food || kind == ItemKind.Material || kind == ItemKind.Seed || kind == ItemKind.Bait;
+        public bool Stacks => kind == ItemKind.Food || kind == ItemKind.Material || kind == ItemKind.Seed || kind == ItemKind.Bait || kind == ItemKind.Potion;
 
         public ItemDef(string id, string spanish, string english, string icon, int price, ItemKind kind,
             EquipSlot slot = EquipSlot.None, int power = 0, int defense = 0, int mana = 0, int chop = 1,
@@ -165,6 +165,21 @@ namespace LLG
             new ItemDef("sponge",     "el bizcocho",       "sponge cake", "food_sponge",     16, ItemKind.Food, power: 32),
             new ItemDef("cake",       "el pastel",         "cake",        "food_cake",       20, ItemKind.Food, power: 50),
 
+            // ---- cooked in Carmen's kitchen (KitchenGame), not sold
+            new ItemDef("dish_salad",    "la ensalada",          "salad",             "dish_salad",     0, ItemKind.Food, power: 30, sell: 10),
+            new ItemDef("dish_eggs",     "los huevos fritos",    "fried eggs",        "dish_eggs",      0, ItemKind.Food, power: 35, sell: 10),
+            new ItemDef("dish_soup",     "la sopa de pescado",   "fish soup",         "dish_soup",      0, ItemKind.Food, power: 55, sell: 18),
+            new ItemDef("dish_tortilla", "la tortilla de patatas","Spanish omelette", "dish_tortilla",  0, ItemKind.Food, power: 70, sell: 24),
+            new ItemDef("dish_gazpacho", "el gazpacho",          "gazpacho",          "dish_gazpacho",  0, ItemKind.Food, power: 60, sell: 22),
+
+            // ---- the apothecary (Don Remedio). Potions: power = HP healed, mana = mana restored.
+            new ItemDef("potion_heal",   "la poción de salud",   "health potion",     "potion_heal",   40, ItemKind.Potion, power: 15),
+            new ItemDef("potion_mana",   "la poción de maná",    "mana potion",       "potion_mana",   40, ItemKind.Potion, mana: 8),
+            new ItemDef("potion_big",    "el elixir",            "elixir",            "potion_big",   140, ItemKind.Potion, power: 40, mana: 20, level: 15),
+
+            // ---- quest rewards
+            new ItemDef("hat_detective", "el sombrero de detective", "detective's hat", "gear_detective_hat", 0, ItemKind.Gear, EquipSlot.Hat, defense: 2, sell: 40),
+
             // ---- candy shop (Dulcería)
             new ItemDef("candy",      "el caramelo",       "sweet",       "food_candy",       3, ItemKind.Food, power: 5),
             new ItemDef("lollipop",   "la piruleta",       "lollipop",    "food_lollipop",    5, ItemKind.Food, power: 8),
@@ -294,7 +309,9 @@ namespace LLG
         public static readonly string[] FishingRods = { "rod", "rod_bamboo", "rod_carbon", "rod_fine", "rod_gold" };
         public static readonly string[] FishingGear = { "bait_bread", "bait_worm", "bait_shrimp", "bait_squid", "net", "hat_fishing" };
         public static readonly string[] FishingFish = { "fish_sardine", "fish_anchovy", "fish_carp", "fish_trout", "fish_seabass", "fish_salmon" };
-        public static readonly string[] MineShop = { "pickaxe", "pickaxe_iron", "pickaxe_steel", "pickaxe_diamond", "hat_miner" };
+        public static readonly string[] Carpenter = { "stick", "hatchet", "axe", "wood_shield" };
+        public static readonly string[] Apothecary = { "potion_heal", "potion_mana", "potion_big" };
+        public static readonly string[] MineShop ={ "pickaxe", "pickaxe_iron", "pickaxe_steel", "pickaxe_diamond", "hat_miner" };
         public static readonly string[] Smithy = { "helmet", "chainmail", "breastplate", "greaves", "bracers", "wood_shield", "shield", "iron_shield" };
         public static readonly string[] Pets = { "pet_dog", "pet_cat", "pet_rabbit", "pet_parrot", "pet_turtle", "pet_hamster" };
         public static readonly string[] Bakery = { "bread", "baguette", "croissant", "muffin", "churros", "ensaimada", "empanada", "tart", "donut", "sponge", "cake" };
@@ -304,7 +321,8 @@ namespace LLG
         public static string[] ForShop(string shop) => shop switch
         {
             "bakery" => Bakery, "candy" => CandyShop, "store" => Store, "weapons" => Weapons,
-            "smithy" => TierItems(0), "pets" => Pets, "seeds" => Seeds(), "music" => Music, "fishing" => FishingRods, "mine" => MineShop, _ => new string[0],
+            "smithy" => TierItems(0), "pets" => Pets, "seeds" => Seeds(), "music" => Music, "fishing" => FishingRods, "mine" => MineShop,
+            "carpenter" => Carpenter, "apothecary" => Apothecary, _ => new string[0],
         };
 
         static Dictionary<string, ItemDef> byId;

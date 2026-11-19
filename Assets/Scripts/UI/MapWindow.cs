@@ -109,6 +109,7 @@ namespace LLG
         {
             if (Open) { Close(); return; }
             OpenWindow();
+            Quests.Count("open", "map");
         }
 
         protected override void Update()

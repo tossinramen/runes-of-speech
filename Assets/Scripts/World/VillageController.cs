@@ -87,6 +87,36 @@ namespace LLG
         PairsGame pairs;
         HarvestGame harvest;
         ReplyWindow reply;
+        QuestOffer questOffer;
+        QuestLog questLog;
+        ChoiceWindow choice;
+        // expansion activities: played in the world (you keep walking)...
+        SimonGame simon;
+        HideGame hide;
+        PostGame post;
+        // ...and in windows
+        CrierGame crier;
+        ClockGame clock;
+        KitchenGame kitchen;
+        ApothecaryGame apothecary;
+        TailorGame tailor;
+        MuralGame mural;
+        HaggleGame haggle;
+        GymGame gym;
+        DetectiveGame detective;
+        LibraryGame library;
+        WordleGame wordle;
+        LunaDayGame lunaDay;
+        LetterGame letter;
+        FurnitureGame furniture;
+        DiceGame dice;
+        CardGame cards;
+        GameWindow[] expansionWindows;
+
+        /// <summary>A game played out in the world is running (Simón dice, hide and seek, the postman).</summary>
+        public bool WorldGameRunning => simon.Playing || hide.Playing || post.Playing;
+        float markerTimer, placeTimer;
+        readonly Dictionary<char, SpriteRenderer> questMarks = new Dictionary<char, SpriteRenderer>();
         MineRocks rocks;
         CastWindow cast;
         EnchantWindow enchant;
@@ -96,8 +126,18 @@ namespace LLG
         /// a minigame, the menu). The bag, profile, lessons and controls windows let you keep walking.</summary>
         public bool Busy => dialogue.Open || shop.Open || archery.Open || fishing.Open || intruso.Open || menu.Open
                             || music.Open || watering.Open || dungeon.Open || battle.Open || cast.Open || enchant.Open || chat.Typing || mining.Open
-                            || forge.Open || serEstar.Open || courtesy.Open || articles.Open || bingo.Open || pairs.Open || harvest.Open || reply.Open
-                            || fadeTimer >= 0 || closedFrame == Time.frameCount;
+                            || forge.Open || serEstar.Open || courtesy.Open || articles.Open || bingo.Open || pairs.Open || harvest.Open || reply.Open || questOffer.Open
+                            || choice.Open || ExpansionOpen || fadeTimer >= 0 || closedFrame == Time.frameCount;
+
+        bool ExpansionOpen
+        {
+            get
+            {
+                if (expansionWindows == null) return false;
+                foreach (var w in expansionWindows) if (w.Open) return true;
+                return false;
+            }
+        }
 
         /// <summary>Windows call this when they close, so the key that closed them does not also trigger something.</summary>
         public void NoteWindowClosed() => closedFrame = Time.frameCount;
@@ -168,6 +208,30 @@ namespace LLG
             pairs = Add<PairsGame>(); pairs.Build(canvas, this);
             harvest = Add<HarvestGame>(); harvest.Build(canvas, this);
             reply = Add<ReplyWindow>(); reply.Build(canvas, this);
+            questOffer = Add<QuestOffer>(); questOffer.Build(canvas, this);
+            questLog = Add<QuestLog>(); questLog.Build(canvas, this);
+            gameObject.AddComponent<QuestTracker>().Build(canvas);
+            choice = Add<ChoiceWindow>(); choice.Build(canvas, this);
+            simon = Add<SimonGame>(); simon.Build(canvas, this);
+            hide = Add<HideGame>(); hide.Build(canvas, this);
+            post = Add<PostGame>(); post.Build(canvas, this);
+            crier = Add<CrierGame>(); crier.Build(canvas, this);
+            clock = Add<ClockGame>(); clock.Build(canvas, this);
+            kitchen = Add<KitchenGame>(); kitchen.Build(canvas, this);
+            apothecary = Add<ApothecaryGame>(); apothecary.Build(canvas, this);
+            tailor = Add<TailorGame>(); tailor.Build(canvas, this);
+            mural = Add<MuralGame>(); mural.Build(canvas, this);
+            haggle = Add<HaggleGame>(); haggle.Build(canvas, this);
+            gym = Add<GymGame>(); gym.Build(canvas, this);
+            detective = Add<DetectiveGame>(); detective.Build(canvas, this);
+            library = Add<LibraryGame>(); library.Build(canvas, this);
+            wordle = Add<WordleGame>(); wordle.Build(canvas, this);
+            lunaDay = Add<LunaDayGame>(); lunaDay.Build(canvas, this);
+            letter = Add<LetterGame>(); letter.Build(canvas, this);
+            furniture = Add<FurnitureGame>(); furniture.Build(canvas, this);
+            dice = Add<DiceGame>(); dice.Build(canvas, this);
+            cards = Add<CardGame>(); cards.Build(canvas, this);
+            expansionWindows = new GameWindow[] { crier, clock, kitchen, apothecary, tailor, mural, haggle, gym, detective, library, wordle, lunaDay, letter, furniture, dice, cards };
             farm = Add<Farm>(); farm.Build(Map, world, watering);
             options = Add<OptionsWindow>(); options.Build(canvas);
             menu = Add<GameMenu>(); menu.Build(canvas, this, options);
@@ -180,6 +244,7 @@ namespace LLG
             string playerName = PlayerProfile.Current.playerName;
             dialogue.Show("", "¡Hola, " + playerName + "! Bienvenido a " + GameConfig.TownName + ".",
                 "Hello, " + playerName + "! Welcome to " + GameConfig.TownName + ".");
+            Quests.StartAutomatic();            // the first quest begins when you arrive
         }
 
         T Add<T>() where T : Component => gameObject.AddComponent<T>();
@@ -328,6 +393,113 @@ namespace LLG
             AddVillager('Ø', "Doña Runa", "la encantadora", "Enchantress", Look(1, 1, 7, 5, 2), new[] { Acc("cloak", 50, 70, 140), Acc("hat", 40, 50, 110), Acc("skirt", 60, 60, 120) },
                 L("Doña Runa", "Bienvenido a la torre rúnica.", "Welcome to the Rune Tower."),
                 L("Doña Runa", "Con Lexa, las runas encantan tus armas y armaduras.", "With Lexa, the runes enchant your weapons and armour."));
+
+            // ---- the expansion: new buildings and the people in them
+            AddVillager('κ', "Maese Segundo", "el relojero", "Clockmaker", Look(4, 0, 5, 7, 2), new[] { Acc("beard", 210, 210, 216), Acc("apron", 90, 70, 60) },
+                L("Maese Segundo", "Tic, tac... ¡Hola! Cuido el reloj de la plaza.", "Tick, tock... Hello! I look after the plaza clock."),
+                L("Maese Segundo", "Te digo una hora y tú mueves las agujas. ¿Vale?", "I say a time and you move the hands. OK?"));
+            AddVillager('τ', "Don Pregón", "el pregonero", "Town Crier", Look(3, 0, 1, 5, 1), new[] { Acc("hat", 160, 40, 50), Acc("cloak", 160, 40, 50) },
+                L("Don Pregón", "¡Oíd, oíd! ¡Noticias del pueblo!", "Hear ye, hear ye! Village news!"),
+                L("Don Pregón", "Escucha bien, porque solo lo digo una vez.", "Listen carefully, because I only say it once."));
+            AddVillager('π', "Tío Trapos", "el buhonero", "Pedlar", Look(2, 4, 0, 0, 2), new[] { Acc("hat", 110, 80, 50), Acc("beard", 60, 44, 36) },
+                L("Tío Trapos", "¡Cosas raras, cosas únicas! Pero aquí se regatea.", "Rare things, unique things! But here we haggle."));
+            AddVillager('ω', "Maestro Pincel", "el pintor", "Painter", Look(1, 2, 3, 6, 4), new[] { Acc("hat", 200, 60, 70), Acc("apron", 230, 220, 200) },
+                L("Maestro Pincel", "Este muro necesita color. ¿Me ayudas a pintarlo?", "This wall needs colour. Will you help me paint it?"));
+            AddVillager('ϒ', "Doña Carta", "la cartera", "Postmistress", Look(0, 1, 2, 2, 1), new[] { Acc("hat", 60, 90, 160), Acc("skirt", 60, 90, 160) },
+                L("Doña Carta", "Correos, ¡buenos días! Siempre hay cartas que repartir.", "Post office, good morning! There are always letters to deliver."));
+            AddVillager('ϕ', "Don Remedio", "el boticario", "Apothecary", Look(0, 4, 4, 1, 2), new[] { Acc("apron", 240, 240, 236), Acc("beard", 150, 150, 156) },
+                L("Don Remedio", "¿Qué le duele? Aquí tenemos remedio para todo.", "What hurts? We have a remedy for everything here."));
+            AddVillager('ϖ', "Doña Aguja", "la modista", "Dressmaker", Look(1, 5, 0, 4, 5), new[] { Acc("shawl", 200, 120, 160), Acc("skirt", 90, 60, 110) },
+                L("Doña Aguja", "Cada cliente quiere un color. ¡Y el color tiene que concordar!", "Every customer wants a colour. And the colour has to agree!"));
+            AddVillager('ϗ', "Doña Flora", "la bibliotecaria", "Librarian", Look(2, 1, 5, 3, 5), new[] { Acc("shawl", 120, 150, 90), Acc("skirt", 70, 90, 60) },
+                L("Doña Flora", "Shhh... Aquí están todos los cuentos del valle.", "Shhh... Every tale of the valley is here."));
+            AddVillager('ϙ', "Sargento Músculo", "el entrenador", "Trainer", Look(3, 0, 0, 6, 1), new Accessory[0],
+                L("Sargento Músculo", "¡Uno, dos! ¡Uno, dos! ¿Vienes a entrenar?", "One, two! One, two! Here to train?"),
+                L("Sargento Músculo", "Escucha la orden y reacciona. ¡Rápido!", "Hear the order and react. Fast!"));
+            AddVillager('ϛ', "Inspectora Pista", "la detective", "Detective", Look(0, 2, 1, 7, 2), new[] { Acc("hat", 140, 104, 70), Acc("cloak", 140, 104, 70) },
+                L("Inspectora Pista", "Tengo un caso nuevo. Pregunta a todos y busca la mentira.", "I have a new case. Question everyone and find the lie."));
+            AddVillager('ϝ', "Doña Clara", "la alcaldesa", "Mayor", Look(1, 1, 5, 5, 5), new[] { Acc("shawl", 230, 190, 60), Acc("skirt", 110, 40, 50) },
+                L("Doña Clara", "Bienvenido al ayuntamiento. Mira el tablón: siempre hay trabajo.", "Welcome to the town hall. Look at the board: there's always work."));
+            AddVillager('ϟ', "Doña Sol", "la madre de Luna", "Luna's Mother", Look(0, 3, 3, 3, 5), new[] { Acc("apron", 240, 200, 210) },
+                L("Doña Sol", "¡Hola! Luna habla mucho de ti.", "Hello! Luna talks about you a lot."),
+                L("Doña Sol", "¿Me ayudas a ordenar el día de Luna en el calendario?", "Will you help me put Luna's day in order on the calendar?"));
+            AddVillager('ρ', "Paquita", "la jugadora de dados", "Dice Player", Look(2, 3, 2, 2, 0), new[] { Acc("shawl", 200, 150, 60) },
+                L("Paquita", "¿Una partida de dados mentirosos? ¡Yo nunca miento! Bueno... casi nunca.", "A game of liar's dice? I never lie! Well... almost never."));
+            AddVillager('σ', "Don Naipe", "el jugador de cartas", "Card Player", Look(4, 4, 4, 5, 2), new[] { Acc("hat", 40, 40, 50), Acc("beard", 60, 50, 46) },
+                L("Don Naipe", "Las palabras son cartas. Las cartas son poder. ¿Jugamos?", "Words are cards. Cards are power. Shall we play?"));
+            AddVillager('ψ', "Don Serrucho", "el carpintero", "Carpenter", Look(3, 4, 2, 0, 1), new[] { Acc("apron", 160, 120, 70), Acc("beard", 120, 80, 50) },
+                L("Don Serrucho", "Madera buena, muebles buenos. ¿Qué necesitas?", "Good wood, good furniture. What do you need?"));
+        }
+
+        // ------------------------------------------------------------ the expansion's activities
+
+        void Choose(char who, params (string es, string en, System.Action act)[] options) => choice.Show(NameOf(who), options);
+
+        /// <summary>Starts an expansion activity for a villager or object. Returns false if this letter has none.</summary>
+        bool StartActivity(char what, Villager villager)
+        {
+            void Then(System.Action act) { if (villager != null) dialogue.Show(villager.Lines, act); else act(); }
+            if (WorldGameRunning && "3ϒ".IndexOf(what) >= 0) { GameState.Say("Ya estás jugando. ¡Termina primero!"); return true; }
+            switch (what)
+            {
+                case '3':
+                    Then(() => Choose('3', ("Las parejas", "Pairs", pairs.Begin), ("Simón dice", "Simon Says", simon.Begin), ("El escondite", "Hide and Seek", hide.Begin)));
+                    return true;
+                case '6':
+                    Then(() => Choose('6', ("Comprar pan", "Buy bread", () => OpenRoomShop(false)), ("Cocinar conmigo", "Cook with me", kitchen.Begin)));
+                    return true;
+                case 'E':
+                    if (area != null && area.key == "bakery") kitchen.Begin();
+                    else dialogue.Show("", "¡Qué calor hace aquí!", "It's so hot in here!");
+                    return true;
+                case 'κ': case 'ч': Then(clock.Begin); return true;
+                case 'τ': Then(crier.Begin); return true;
+                case 'π': Then(haggle.Begin); return true;
+                case 'ω': case 'ш': Then(mural.Begin); return true;
+                case 'ϒ':
+                    Then(() => Choose('ϒ', ("Repartir cartas", "Deliver letters", post.Begin), ("Contestar una carta", "Answer a letter", letter.Begin)));
+                    return true;
+                case 'П': letter.Begin(); return true;
+                case 'ϕ':
+                    Then(() => Choose('ϕ', ("Atender pacientes", "See patients", apothecary.Begin),
+                        ("Comprar pociones", "Buy potions", () => shop.Show("La botica", "The Apothecary", ItemDatabase.Apothecary, null))));
+                    return true;
+                case 'ϖ': case 'Ф': Then(tailor.Begin); return true;
+                case 'ϗ':
+                    Then(() => Choose('ϗ', ("Leer un cuento", "Read a tale", library.Begin), ("La palabra del día", "Word of the day", wordle.Begin)));
+                    return true;
+                case 'Э': wordle.Begin(); return true;
+                case 'ϙ': case 'Я': Then(gym.Begin); return true;
+                case 'ϛ': Then(detective.Begin); return true;
+                case 'ϝ': case 'Ю': Then(ShowBoard); return true;
+                case 'ϟ': case 'Щ': Then(lunaDay.Begin); return true;
+                case 'ρ': Then(dice.Begin); return true;
+                case 'σ': Then(cards.Begin); return true;
+                case 'Ш':
+                    Choose('Ш', ("Dados mentirosos (Paquita)", "Liar's dice (Paquita)", dice.Begin), ("Baraja de runas (Don Naipe)", "Rune cards (Don Naipe)", cards.Begin));
+                    return true;
+                case 'ψ':
+                    Then(() => Choose('ψ', ("Amueblar la casa", "Furnish the house", furniture.Begin), ("Comprar herramientas", "Buy tools", () => OpenRoomShop(false))));
+                    return true;
+                case 'Ц': furniture.Begin(); return true;
+            }
+            return false;
+        }
+
+        /// <summary>The town hall board: today's daily quests.</summary>
+        void ShowBoard()
+        {
+            var daily = Quests.Dailies();
+            var options = new List<(string, string, System.Action)>();
+            foreach (var q in daily)
+            {
+                var quest = q;
+                bool done = GameState.Data.dailyDone.Contains(q.id);
+                bool active = Quests.Active(q.id) != null;
+                string state = done ? "  ✔" : active ? "  (en curso)" : "";
+                options.Add((q.es + state, q.en, () => { if (!done && !active) questOffer.Show(quest, false); }));
+            }
+            choice.Show("El tablón: misiones de hoy", options.ToArray());
         }
 
         void AddVillager(char marker, string villagerName, string role, string roleEnglish, CharacterAppearance look,
@@ -396,6 +568,7 @@ namespace LLG
             UpdateFade();
             UpdateArea(false);
 
+            UpdateQuestMarkers();
             if (Busy)
             {
                 hud.SetPrompt(null);
@@ -445,12 +618,42 @@ namespace LLG
                 lessons.Toggle();
             else if (Keybinds.Down(GameAction.Map) && !mapWindow.Open)
                 mapWindow.Toggle();
+            else if (Keybinds.Down(GameAction.Quests) && !questLog.Open)
+                questLog.Toggle();
             else if (Keybinds.Down(GameAction.Spells) && !spellbook.Open)
                 spellbook.Toggle();
             else if (Input.GetMouseButtonDown(1) && !overUI)
                 RightClick(mouse);
             else if (Input.GetMouseButtonDown(0) && !overUI)
-                Read(mouse);
+            {
+                // a quick click does nothing; holding the button a moment shows what it is
+                holding = true;
+                holdStart = Time.unscaledTime;
+                holdAt = mouse;
+            }
+            UpdateHoldToRead(mouse);
+        }
+
+        const float HoldToRead = 0.25f;     // seconds the left button must be held to read something
+        bool holding;
+        float holdStart;
+        Vector2 holdAt;
+
+        void UpdateHoldToRead(Vector2 mouse)
+        {
+            if (!holding) return;
+            if (!Input.GetMouseButton(0))
+            {
+                holding = false;
+                hud.HideWordLabel();         // a short click clears the old label
+                return;
+            }
+            if (Vector2.Distance(mouse, holdAt) > 0.6f) { holding = false; return; }   // dragged away
+            if (Time.unscaledTime - holdStart >= HoldToRead)
+            {
+                holding = false;
+                Read(holdAt);
+            }
         }
 
         void OpenMenu()
@@ -499,6 +702,7 @@ namespace LLG
             {
                 if (!a.Contains(tile)) continue;
                 area = a;
+                Quests.Count("enter", a.key);
                 hud?.SetArea(a);
                 PlaceCurtains(a);
                 return;
@@ -612,8 +816,26 @@ namespace LLG
                 case 'ç': return "Abrir la puerta";
                 case 'Ç': return "Cerrar la puerta";
                 case '+': return farm.Describe(player.FacingTile);
-                case 'D': return "Llamar a la puerta";
-                case 'I': case '<': return "Abrir la puerta";
+                case 'D': return portals.ContainsKey(player.FacingTile) ? "Entrar en la casa de Luna" : "Llamar a la puerta";
+                case '<': return "Entrar en el ayuntamiento";
+                case 'I': return "Abrir la puerta";
+                case 'Б': return "Entrar en correos";
+                case 'Г': return "Entrar en la botica";
+                case 'Д': return "Entrar en la modista";
+                case 'Ж': return "Entrar en la biblioteca";
+                case 'З': return "Entrar en el gimnasio";
+                case 'И': return "Entrar en la carpintería";
+                case 'ч': return "Mirar el reloj de la plaza";
+                case 'ш': return "Pintar el mural";
+                case 'П': return "Abrir el buzón";
+                case 'Ф': return "Vestir el maniquí";
+                case 'Э': return "La palabra del día";
+                case 'Я': return "Entrenar con el saco";
+                case 'Ю': return "Mirar el tablón de misiones";
+                case 'Щ': return "Mirar el calendario de Luna";
+                case 'Ш': return "Sentarse a jugar";
+                case 'Ц': return "Usar el banco de trabajo";
+                case 'E': return area != null && area.key == "bakery" ? "Cocinar en el horno" : "Mirar el horno";
                 case '>': return "Entrar en la taberna";
                 case 'Λ': return "Entrar en la academia";
                 case 'Ω': return FloorNumber() > 0 ? "Desafiar a " + DungeonData.Floors[FloorNumber() - 1].es : null;
@@ -647,6 +869,9 @@ namespace LLG
         public void Interact(char what, Vector2Int tile)
         {
             if (sitting) { StandUp(); return; }
+            Quests.Count("touch", what.ToString());
+            // a villager with a quest to offer or hand in talks about that first
+            if (villagers.ContainsKey(what) && TalkQuest(what)) return;
             if (what == 'Ω') { FightBoss(); return; }
             if (what == 'Ξ')
             {
@@ -656,7 +881,7 @@ namespace LLG
                     "The stairs are sealed. Defeat " + DungeonData.Floors[n - 1].en + " to go up.");
                 return;
             }
-            if (portals.TryGetValue(tile, out var door) && "BCSWM^H])'ÞŒŬΛ>Ð".IndexOf(what) >= 0)
+            if (portals.TryGetValue(tile, out var door) && "BCSWM^H])'ÞŒŬΛ>ÐБГДЖЗИ<D".IndexOf(what) >= 0)
             {
                 Teleport(door);
                 return;
@@ -689,7 +914,8 @@ namespace LLG
                     dialogue.Show("", "Duermes un rato... ¡Te sientes como nuevo!", "You sleep for a while... You feel brand new!");
                     break;
                 case 'G': dialogue.Show("", "La chimenea calienta la casa.", "The fireplace warms the house."); break;
-                case 'E': dialogue.Show("", "¡Qué calor hace aquí!", "It's so hot in here!"); break;
+                case 'E': case 'ч': case 'ш': case 'П': case 'Ф': case 'Э': case 'Я': case 'Ю': case 'Щ': case 'Ш': case 'Ц':
+                    StartActivity(what, null); break;
                 case 'n': lessons.Toggle(); break;
                 case '+': farm.Use(tile); break;
                 case 'ñ': music.Begin(true); break;
@@ -715,8 +941,10 @@ namespace LLG
                     if (villagers.TryGetValue(what, out var villager))
                     {
                         villager.Sprite.Face((playerSprite.Facing + 2) % 4);     // turn to face the player
+                        MetVillager(what);
                         var specialist = Specialists.Find(what);
-                        if (what == '4') dialogue.Show(villager.Lines, archery.Begin);
+                        if (StartActivity(what, villager)) { }
+                        else if (what == '4') dialogue.Show(villager.Lines, archery.Begin);
                         else if (specialist != null) dialogue.Show(villager.Lines, () => reply.Begin(specialist));
                         else if (what == '3') dialogue.Show(villager.Lines, pairs.Begin);
                         else if (what == 'μ') dialogue.Show(villager.Lines, serEstar.Begin);
@@ -737,6 +965,91 @@ namespace LLG
 
         public bool Sitting => sitting;
 
+        // ------------------------------------------------------------ quests
+
+        public CharacterSprite PlayerSprite => playerSprite;
+        public Transform PlayerTransform => player.transform;
+
+        /// <summary>A villager's figure (for games that move people around, like hide and seek).</summary>
+        public CharacterSprite VillagerSprite(char marker) => villagers.TryGetValue(marker, out var v) ? v.Sprite : null;
+
+        /// <summary>Where a villager normally stands.</summary>
+        public Vector2 VillagerHome(char marker)
+        {
+            var tiles = Map.Find(marker);
+            return tiles.Count > 0 ? VillageMap.Center(tiles[0]) + new Vector2(0, -0.2f) : Vector2.zero;
+        }
+
+        /// <summary>The nearest walkable tile to this one (searching outwards).</summary>
+        public Vector2Int NearestWalkable(Vector2Int t)
+        {
+            for (int r = 0; r < 6; r++)
+                for (int dx = -r; dx <= r; dx++)
+                    for (int dy = -r; dy <= r; dy++)
+                    {
+                        var c = new Vector2Int(t.x + dx, t.y + dy);
+                        if (Map.Walkable(c)) return c;
+                    }
+            return t;
+        }
+
+        /// <summary>A villager's name for quest text ("Abuela Rosa").</summary>
+        public string NameOf(char marker) => villagers.TryGetValue(marker, out var v) ? v.Name : "?";
+
+        void MetVillager(char what)
+        {
+            string id = what.ToString();
+            if (!GameState.Data.peopleMet.Contains(id)) { GameState.Data.peopleMet.Add(id); }
+            Quests.Count("talkn");
+            Quests.Count("talk", id);
+        }
+
+        /// <summary>If this villager has a quest to hand in or offer, show it (after their greeting) and return true.</summary>
+        bool TalkQuest(char what)
+        {
+            var (q, handIn) = Quests.For(what);
+            if (q == null) return false;
+            var v = villagers[what];
+            v.Sprite.Face((playerSprite.Facing + 2) % 4);
+            MetVillager(what);
+            var greet = new List<Line> { v.Lines[0] };
+            dialogue.Show(greet, () => questOffer.Show(q, handIn));
+            return true;
+        }
+
+        /// <summary>Floating ! and ? over the heads of people with quests (grey ! = come back at a higher level).</summary>
+        void UpdateQuestMarkers()
+        {
+            markerTimer -= Time.deltaTime;
+            if (markerTimer > 0) return;
+            markerTimer = 0.5f;
+            foreach (var kv in villagers)
+            {
+                char m = Quests.Marker(kv.Key);
+                if (!questMarks.TryGetValue(kv.Key, out var r))
+                {
+                    r = new GameObject("QuestMark").AddComponent<SpriteRenderer>();
+                    r.transform.SetParent(kv.Value.Sprite.transform, false);
+                    r.transform.localPosition = new Vector3(0, 2.45f, 0);
+                    r.sortingOrder = 30500;
+                    questMarks[kv.Key] = r;
+                }
+                r.enabled = m != '\0';
+                if (m == '\0') continue;
+                r.sprite = UIFactory.LoadSprite(m == '?' ? "Art/UI/quest_turnin" : "Art/UI/quest_bang");
+                r.color = m == '·' ? new Color(0.6f, 0.6f, 0.6f, 0.8f) : Color.white;
+            }
+            // and the places that "go" objectives point to
+            placeTimer -= 0.5f;
+            if (placeTimer <= 0)
+            {
+                placeTimer = 1f;
+                var tile = VillageMap.TileAt(player.transform.position);
+                foreach (var kv in Quests.Places)
+                    if (Vector2.Distance(tile, new Vector2(kv.Value.x, kv.Value.y)) <= kv.Value.r) Quests.Count("go", kv.Key);
+            }
+        }
+
         /// <summary>Which floor of the citadel you are standing on (0 = not in the citadel).</summary>
         int FloorNumber() => area != null && area.key.StartsWith("floor") && int.TryParse(area.key.Substring(5), out int n) ? n : 0;
 
@@ -750,6 +1063,14 @@ namespace LLG
             {
                 dialogue.Show(floor.es, "Eres demasiado débil. Vuelve cuando tengas el nivel " + floor.level + ".",
                     "You are too weak. Come back at level " + floor.level + ".");
+                return;
+            }
+            // a boss is a test: it only fights you once you've practised what it tests
+            var missing = DungeonData.Missing(n);
+            if (missing.Count > 0)
+            {
+                dialogue.Show(floor.es, "Aún no estás preparado. Antes, practica: " + string.Join(", ", missing) + ".",
+                    "You aren't ready yet. First practise: " + string.Join(", ", missing) + ".");
                 return;
             }
             bool again = GameState.Data.dungeonFloor >= n;
@@ -933,7 +1254,7 @@ namespace LLG
 
             if (word == null) return;
             hud.ShowWordLabel(anchor, word, english, speak);
-            if (wordsRead.Add(word)) GameState.AddXp(SkillType.Reading, 2);
+            if (wordsRead.Add(word)) { GameState.AddXp(SkillType.Reading, 2); Quests.Count("read"); }
         }
 
         /// <summary>The letter of the object drawn on top at this spot (so clicking a roof reads the building).</summary>
@@ -1116,6 +1437,7 @@ namespace LLG
                 if (!stats.TrySpendMana(s.mana)) return;
                 spellReady[s.id] = Time.time + (s.id == "meteor" ? 60f : 3f);
                 CastEffect(s);
+                Quests.Count("cast", s.id);
                 GameState.AddXp(SkillType.Magic, 5);
             });
         }

@@ -11,8 +11,21 @@ dungeon, villains, battles, crops, music) · [Activity ideas](#activity-ideas) �
 
 ## To-do list
 
+**The big plan for what comes next is in [EXPANSION_PLAN.md](EXPANSION_PLAN.md)** (lesson curriculum, new activities, zones, quest system, 124 quests, build order).
+
+### 0. Expansion (from EXPANSION_PLAN.md), what's left
+- [ ] **Play-test the 19 new village activities** in the editor and tune difficulty and rewards
+- [ ] Zone D, the fair: El laberinto (N17), El adivino (N18), Las carreras de caracoles (N33), El trovador (N21)
+- [ ] Zone B, the mountains: El pastor (N13), El pronóstico (N19) and weather, boars and bears
+- [ ] Zone A, the harbour: La lonja (N14), El timonel (N15), sea fishing (N34), crabs
+- [ ] Zone C, the ruins: La excavación (N16), treasure maps (N36), scorpions, the museum
+- [ ] Zone E, the island (act 4)
+- [ ] El naturalista (N25), El adiestrador (N27), El crucigrama (N24)
+- [ ] The remaining quests (to 124), collections in the quest log
+- [ ] Conversations for every villager (N35); the forge's extra tenses (N31); spoken bingo (N30)
+- [ ] Finished murals stay on the wall; furniture stays in your house (rest bonus)
+
 ### 1. Language content and sound
-- [ ] **Add Spanish voices / sound** — install the Spanish voice in Windows, record every Spanish line, check it plays everywhere
 - [ ] Sort more of the imported words into topics (about 17,700 are in "Más palabras")
 - [ ] Verb-forms activity (conjugation drills: the Beginner to Advanced deck has 3,695)
 - [ ] Verb conjugation data (present, past, future…) for the tense activities
@@ -24,10 +37,8 @@ dungeon, villains, battles, crops, music) · [Activity ideas](#activity-ideas) �
 - [ ] Choose the correct reply to a sentence (harder levels: pick lines to build your reply)
 - [ ] English → Spanish translation by clicking words to complete the sentence
 - [ ] Rune Lock — spell the word on dials to open a chest or door
-- [ ] Cooking orders — serve "dos huevos y pan" before the customer leaves
 - [ ] Whack-a-word — hit moles in the farm field holding words from the topic
 - [ ] Translation bridge — step only on planks with the correct translation
-- [ ] Market haggling — match spoken numbers ("treinta y cinco") for discounts
 - [ ] Echo game — hear a word, click the matching picture (needs Spanish voice)
 
 ### 3. Conversation, charisma and persuasion
@@ -41,8 +52,6 @@ dungeon, villains, battles, crops, music) · [Activity ideas](#activity-ideas) �
 - [ ] **Durability** on weapons and armour
 - [ ] **Repair** at the blacksmith (costs gold)
 - [ ] **Upgrade** weapons, armour and skills with Lexa (+1 … +10)
-- [ ] Strength stat, trained by boxing (adds fist and melee damage)
-- [ ] Gym (el gimnasio) with activities: boxing bag, weights, running track (each with a language twist)
 - [ ] Music in battle: a song can stun a monster for a turn (needs the battle system)
 
 ### 5. Dungeons, bosses and villains
@@ -55,8 +64,6 @@ dungeon, villains, battles, crops, music) · [Activity ideas](#activity-ideas) �
 - [ ] More garden plots (buy extra land with gold), and use the big farm field too
 
 ### 7. Quests and story
-- [ ] Quest system (quest text in English); quest log window
-- [ ] First quests from the villagers (fetch, deliver, defeat wolves, learn a topic)
 - [ ] Turn Docs/STORY.md into quests and scenes (quest log, opening scene, per-act locks)
 
 ### 8. Later
@@ -206,6 +213,16 @@ From the brainstorm, each also listed as a to-do in section 2:
 
 Finished tasks, struck through.
 
+- ~~**Add Spanish voices / sound** — install the Spanish voice in Windows, record every Spanish line, check it plays everywhere~~ ✅ (recorded clips for level 1 and all dialogue; everything else spoken live by the Windows voice and cached)
+- ~~Cooking orders — serve "dos huevos y pan" before the customer leaves~~ ✅ (La cocina de Carmen: recipes as commands)
+- ~~Market haggling — match spoken numbers ("treinta y cinco") for discounts~~ ✅ (El regateo with Tío Trapos)
+- ~~Strength stat, trained by boxing (adds fist and melee damage)~~ ✅ (Fuerza: +3% attack per point)
+- ~~Gym (el gimnasio) with activities: boxing bag, weights, running track (each with a language twist)~~ ✅ (the reaction game; weights and track not built)
+- ~~Quest system (quest text in English); quest log window~~ ✅ (J; tracker; markers; dailies on the town hall board)
+- ~~First quests from the villagers (fetch, deliver, defeat wolves, learn a topic)~~ ✅ (about 80 quests)
+- ~~New buildings: Correos, la carpintería, la biblioteca, la botica, la modista, el gimnasio, the clock tower, the mural wall; the town hall, Luna's house and the tavern's games table opened~~ ✅
+- ~~19 new activities: Simón dice, El escondite, El cartero, El pregonero, El reloj, La cocina, La botica, La modista, El mural, El regateo, El gimnasio, El detective, La biblioteca, La palabra del día, El día de Luna, La carta, Mi casa, Los dados mentirosos, Baraja de runas~~ ✅
+- ~~Potions (la botica) and cooked dishes (la cocina)~~ ✅
 - ~~Speaker buttons to hear sentences, in Spanish and English~~ ✅ (English recorded; Spanish needs the task below)
 - ~~Lessons by topic with levels you can choose (Principiante → Experto); harder gives more XP~~ ✅
 - ~~XP bar at the bottom; uncapped levels; different activities give different XP~~ ✅

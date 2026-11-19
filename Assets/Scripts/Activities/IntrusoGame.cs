@@ -51,6 +51,7 @@ namespace LLG
             nextTimer = -1;
             if (round >= Rounds)
             {
+                Quests.Score("intruso", right);
                 int reward = right * 3;
                 question.Set("¡Terminado!", "Finished!");
                 result.Set("Aciertos: " + right + " / " + Rounds + "   +" + reward + " " + GameConfig.GoldName,

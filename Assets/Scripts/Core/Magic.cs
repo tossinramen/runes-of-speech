@@ -72,6 +72,7 @@ namespace LLG
             if (entry == null) GameState.Data.spells.Add(new SpellRank { id = s.id, rank = 1 });
             else entry.rank++;
             if (rank == 0) PutOnBar(s.id);
+            Quests.Count("learn", s.id);
             GameState.Say(rank == 0 ? "¡Aprendes " + s.es + "!" : s.es + " sube al rango " + (rank + 1) + ".");
             GameState.AddXp(SkillType.Magic, 20);
             GameState.Save();
@@ -150,6 +151,7 @@ namespace LLG
             else { current.ench = e.id; current.rank = rank + 1; }
             GameState.Say("¡" + GameState.Capital(item.spanish) + " brilla! " + e.es + " " + Roman(rank + 1));
             GameState.AddXp(SkillType.Magic, 10);
+            Quests.Count("enchant");
             GameState.Save();
             return true;
         }

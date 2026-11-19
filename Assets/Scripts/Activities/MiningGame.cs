@@ -364,6 +364,9 @@ namespace LLG
             bool extra = !relic && (perfect || Random.value < GameState.Data.skills.Get(SkillType.Mining).level * 0.01f);
             bool added = GameState.AddItem(id, extra ? 2 : 1);
             if (relic && !GameState.Data.relicsFound.Contains(id)) GameState.Data.relicsFound.Add(id);
+            Quests.Count("mine");
+            if (relic) Quests.Count("relic");
+            Quests.Played("mining");
             int level = (int)rock;
             GameState.Reward(2 + tasksTotal * 2, 1 + level + (perfect ? 2 : 0));
             GameState.AddXp(SkillType.Mining, Lessons.Xp(5 + 6 * level + (relic ? 15 : 0) + (perfect ? 5 : 0)));

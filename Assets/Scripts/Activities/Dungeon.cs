@@ -37,6 +37,44 @@ namespace LLG
             hp = 30 + n * 28, damage = 2 + n * 2,
         };
 
+        /// <summary>What each floor tests, as the activities that train it (Docs/EXPANSION_PLAN.md section 2).
+        /// The boss won't fight until each has been played at least once.</summary>
+        public static readonly string[][] Preparation =
+        {
+            new[] { "pairs", "archery", "articles", "convo" },          // 1: names of things, articles, greetings
+            new[] { "bingo", "harvestgame", "intruso", "tailor" },      // 2: numbers, food and animals, colours and agreement
+            new[] { "serestar", "apothecary", "hide" },                 // 3: ser / estar, the body, where things are
+            new[] { "courtesy", "convo", "clock", "detective" },        // 4: questions, replies, tú / usted, time
+            new[] { "forge", "library" },                               // 5: present and past
+            new[] { "forge", "simon", "kitchen" },                      // 6: the future, commands
+            new[] { "fishing", "music", "post" },                       // 7: long sentences, directions
+            new[] { "articles", "serestar", "courtesy", "haggle" },     // 8: comparing, translation, agreement
+            new[] { "pairs", "articles", "serestar", "courtesy", "bingo", "forge", "fishing", "cards" },     // 9: everything
+            new[] { "pairs", "articles", "serestar", "courtesy", "bingo", "forge", "fishing", "music", "harvestgame", "convo", "detective", "letter" },
+        };
+
+        public static readonly Dictionary<string, string> ActivityNames = new Dictionary<string, string>
+        {
+            { "pairs", "Las parejas" }, { "archery", "Tiro con arco" }, { "articles", "¿El o la?" }, { "convo", "una conversación" },
+            { "bingo", "El bingo" }, { "harvestgame", "La cosecha de palabras" }, { "intruso", "El intruso" }, { "serestar", "¿Ser o estar?" },
+            { "mining", "La mina" }, { "courtesy", "¿Tú o usted?" }, { "forge", "La forja de verbos" }, { "fishing", "La pesca" }, { "music", "La música" },
+            { "simon", "Simón dice" }, { "hide", "El escondite" }, { "clock", "El reloj" }, { "post", "El cartero" },
+            { "tailor", "La modista" }, { "apothecary", "La botica" }, { "detective", "El detective" }, { "library", "La biblioteca" },
+            { "kitchen", "La cocina de Carmen" }, { "haggle", "El regateo" }, { "cards", "Baraja de runas" }, { "letter", "La carta" },
+            { "crier", "El pregonero" }, { "mural", "El mural" }, { "gym", "El gimnasio" }, { "wordle", "La palabra del día" },
+            { "lunaday", "El día de Luna" }, { "furniture", "Mi casa" }, { "dice", "Los dados mentirosos" },
+        };
+
+        /// <summary>The activities still to play before this floor's boss will fight.</summary>
+        public static List<string> Missing(int floor)
+        {
+            var list = new List<string>();
+            if (floor < 1 || floor > Preparation.Length) return list;
+            foreach (var a in Preparation[floor - 1])
+                if (!GameState.Data.activitiesPlayed.Contains(a)) list.Add(ActivityNames.TryGetValue(a, out var name) ? name : a);
+            return list;
+        }
+
         // ---------------------------------------------------------------- question banks
         static readonly (string q, string a, string[] wrong)[] SerEstar =
         {
@@ -672,6 +710,7 @@ namespace LLG
             int reward = Mathf.RoundToInt(floor.number * 60 * bonus);
             int gold = Mathf.RoundToInt(floor.number * 40 * bonus);
             if (GameState.Data.dungeonFloor < floor.number) GameState.Data.dungeonFloor = floor.number;
+            Quests.Count("boss", floor.number.ToString());
             GameState.AddCurrency(reward);
             GameState.AddGold(gold);
             GameState.AddXp(SkillType.Combat, Mathf.RoundToInt(floor.number * 40 * bonus));

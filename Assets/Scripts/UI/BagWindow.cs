@@ -49,6 +49,7 @@ namespace LLG
         {
             if (Open) { Close(); return; }
             OpenWindow();
+            Quests.Count("open", "bag");
             Describe(-1);
             Refresh();
         }
@@ -84,6 +85,7 @@ namespace LLG
             {
                 case ItemKind.Food: es = "Clic: comer (+" + item.power + ")"; en = ""; break;
                 case ItemKind.Book: es = "Clic: leer (+1 INT)"; en = ""; break;
+                case ItemKind.Potion: es = "Clic: beber"; en = ""; break;
                 case ItemKind.Pet: es = GameState.Data.pet == item.id ? "Clic: descansar" : "Clic: llamar"; en = ""; break;
                 case ItemKind.Rod: es = "Úsala en el estanque"; en = ""; break;
                 case ItemKind.Seed: es = "Plántalas en el huerto"; en = ""; break;

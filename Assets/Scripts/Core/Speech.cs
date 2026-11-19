@@ -45,9 +45,13 @@ namespace LLG
         public static void Play(string text, string language)
         {
             var clip = Clip(text, language);
-            if (clip != null) AudioManager.PlayVoice(clip);
-            else GameState.Say(language == "en" ? "(No recording for this line yet.)"
-                                                : "(Sin audio: instala la voz española y ejecuta generate_speech.py)");
+            if (clip != null) { AudioManager.PlayVoice(clip); return; }
+            // no recording: the Windows voice says it live (and keeps it for next time)
+            LiveVoice.Request(text, language, live =>
+            {
+                if (live != null) AudioManager.PlayVoice(live);
+                else GameState.Say(language == "en" ? "(No voice for this line.)" : "(Sin voz: añade la voz española en Windows.)");
+            });
         }
     }
 }

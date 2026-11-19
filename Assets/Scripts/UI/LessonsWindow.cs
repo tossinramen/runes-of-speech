@@ -54,11 +54,13 @@ namespace LLG
         {
             if (Open) { Close(); return; }
             OpenWindow();
+            Quests.Count("open", "lessons");
             Refresh();
         }
 
         void Pick(string category, int level)
         {
+            Quests.Count("lessonpick");
             GameState.Data.lessonCategory = category;
             GameState.Data.lessonLevel = level;
             GameState.Save();

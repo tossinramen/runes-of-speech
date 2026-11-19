@@ -78,6 +78,7 @@ namespace LLG
                     var item = ItemDatabase.Get(bag[i].id);
                     if (item == null || item.kind != ItemKind.Seed) continue;
                     s.crop = item.id.Substring(5);
+                    Quests.Count("plant");
                     s.growth = 0;
                     GameState.RemoveAt(i);
                     GameState.Say("Plantas " + Crop(s.crop).es + ".");
@@ -94,6 +95,7 @@ namespace LLG
                 if (!GameState.AddItem("crop_" + crop.id, 2)) return;
                 GameState.Say("¡Cosechas " + crop.es + "! (x2)");
                 GameState.AddXp(SkillType.Farming, 4 + crop.seed / 3);
+                Quests.Count("harvest");
                 s.crop = "";
                 s.growth = 0;
                 Refresh(s, p.r);
@@ -102,6 +104,7 @@ namespace LLG
             watering.Begin(() =>
             {
                 s.boost = 45f;
+                Quests.Count("water");
                 GameState.Say("¡Riegas la planta! Crece más rápido.");
                 GameState.AddXp(SkillType.Farming, Lessons.Xp(3));
             });

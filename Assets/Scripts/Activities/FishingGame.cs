@@ -375,6 +375,9 @@ namespace LLG
             bool isNew = !GameState.Data.fishSeen.Contains(fish.id);
             if (isNew) GameState.Data.fishSeen.Add(fish.id);
             GameState.Data.fishCaught++;
+            Quests.Count("catch", fish.id);
+            Quests.Count("catchrarity", "", 1, (int)fish.rarity);
+            Quests.Played("fishing");
             int r = (int)fish.rarity;
             GameState.Reward(2 + tokens.Length, 1 + r * 2 + (fish.id == "fish_rune" ? 25 : 0));
             GameState.AddXp(SkillType.Fishing, Lessons.Xp(6 + 6 * r));

@@ -41,10 +41,11 @@ def collect():
             lines.add(("en", en.strip()))
 
     pack = json.load(open(os.path.join(ROOT, "Assets", "Resources", "Languages", "es", "pack.json"), encoding="utf-8"))
+    # the bank is far too big to record (70,000 lines): only the level-1 words are recorded ahead of time;
+    # everything else is spoken live by the game (Core/LiveVoice.cs) and cached the first time it's heard
     for w in pack["words"]:
-        add(w["word"], w["english"])
-    for s in pack["sentences"]:
-        add(s["text"], s["english"])
+        if w["tier"] == 1:
+            add(w["word"], w["english"])
     world = json.load(open(os.path.join(ROOT, "Assets", "Resources", "Maps", "village_objects.json"), encoding="utf-8"))
     for w in world.get("words", []):
         add(w["es"], w["en"])
