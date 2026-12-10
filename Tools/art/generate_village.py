@@ -104,8 +104,8 @@ BUILDINGS = [
     ("pets", "m", "M", 38, 36, 6, 2, "shop", "Mascotas", {"shutters": (196, 140, 60), "awning": (210, 150, 70), "paw": True}),
     ("tavern", "r", ">", 46, 36, 6, 2, "shop", "Taberna", {"shutters": (120, 70, 50), "two_story": True, "wall": (236, 222, 196)}),
     ("house_s", "d", "D", 54, 36, 5, 2, "house", None, {"shutters": (66, 100, 140), "pots": True}),
-    ("post", "б", "Б", 67, 36, 6, 2, "shop", "Correos", {"shutters": (190, 150, 40), "awning": (220, 170, 40), "wall": (244, 236, 216)}),
-    ("carpenter", "и", "И", 74, 36, 5, 2, "shop", "Madera", {"shutters": (120, 84, 50), "wall": (226, 210, 180)}),
+    ("post", "б", "Б", 67, 36, 5, 2, "shop", "Correos", {"shutters": (190, 150, 40), "awning": (220, 170, 40), "wall": (244, 236, 216)}),
+    ("carpenter", "и", "И", 73, 36, 5, 2, "shop", "Madera", {"shutters": (120, 84, 50), "wall": (226, 210, 180)}),
     ("library", "ж", "Ж", 23, 44, 6, 2, "shop", "Biblioteca", {"shutters": (60, 80, 140), "two_story": True, "wall": (236, 228, 210)}),
     ("apothecary", "г", "Г", 31, 44, 6, 2, "shop", "Botica", {"shutters": (60, 130, 90), "awning": (70, 150, 100), "wall": (240, 238, 226), "pots": True}),
     ("tailor", "д", "Д", 39, 44, 6, 2, "shop", "Modista", {"shutters": (170, 70, 120), "awning": (200, 90, 140), "wall": (246, 230, 234)}),
@@ -127,7 +127,7 @@ YARD = (27, 31, 31, 36)            # chicken yard
 RIVER_X = 80.5
 BRIDGE_ROWS = (27, 28, 91, 92)            # the town bridge and the new bridge to the south road
 PEOPLE = {"1": (24, 20), "3": (64, 20), "4": (66, 9), "5": (49, 28), "%": (76, 29), "&": (9, 29), "P": (46, 31), "ĥ": (38, 9),
-          "κ": (47, 24), "τ": (43, 32), "π": (49, 33), "ω": (77, 42),
+          "κ": (47, 24), "τ": (43, 32), "π": (49, 33), "ω": (75, 42),
           # specialists you can talk to (you build your reply): lake fisher, reaper, beekeeper, prospector, huntress, pilgrim
           "α": (150, 54), "β": (46, 90), "γ": (140, 18), "δ": (150, 68), "ε": (103, 62), "ζ": (86, 93)}
 
@@ -1058,7 +1058,7 @@ def make_world():
     img, anc = clock_tower()
     place((img, anc), 50 * T, 25 * T, (49, 23, 2, 2), "ч", "clock_tower")             # on the terrace, top right
     img, anc = mural_wall()
-    place((img, anc), 76 * T, 41 * T, (74, 40, 4, 1), "ш", "mural_wall")                # by the academy and the post office
+    place((img, anc), 74 * T, 41 * T, (72, 40, 4, 1), "ш", "mural_wall")                # by the academy and the post office
     tower_img = Image.open(os.path.join(ART, "World", "Objects", "tower.png")).convert("RGBA")
     place((tower_img, (40, 144)), 110 * T + 8, 46 * T, (109, 44, 3, 2), "þ", "tower")    # deep in the forest
     grid[45][110] = "Þ"

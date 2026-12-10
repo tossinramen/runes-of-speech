@@ -40,7 +40,7 @@ namespace LLG
         {
             village = owner;
             // layout: words on the left, a strip of buttons (translate, listen) down the right-hand side
-            box = UIFactory.Panel("Dialogue", canvas, new Vector2(0, -100), new Vector2(600, 116)).gameObject;
+            box = UIFactory.Popup("Dialogue", canvas, new Vector2(0, -100), new Vector2(600, 116)).gameObject;
             var b = box.transform;
             UIFactory.Img("Divider", b, new Vector2(240, 0), new Vector2(2, 80), new Color32(210, 186, 140, 255));
             UIFactory.TranslateButton(b, new Vector2(264, 26));

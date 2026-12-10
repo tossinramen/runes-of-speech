@@ -6,7 +6,8 @@ namespace LLG
 {
     /// <summary>
     /// The big map (M, or click the minimap): the whole village with every building and area labelled
-    /// in Spanish (the globe shows English), the shop icons, wolf territory, and an arrow for you.
+    /// in Spanish (the globe shows English), the shop icons, wolf territory, an arrow for you, and a dotted
+    /// yellow line to where your newest quest wants you to go.
     /// </summary>
     public class MapWindow : GameWindow
     {
@@ -30,6 +31,7 @@ namespace LLG
         };
 
         RectTransform mapRect, arrow;
+        QuestPathDots questDots;
         readonly List<Rect> used = new List<Rect>();
         LocalizedText tooltip;
         Transform player;
@@ -65,6 +67,7 @@ namespace LLG
             }
             foreach (var (es, en, x, y) in Regions)
                 Place(new Vector2Int(x, y), es, en, new Color32(255, 236, 150, 255));
+            questDots = new QuestPathDots(UIFactory.Rect("QuestRoute", mapRect, Vector2.zero, size), TileToMap, 7, 3);
             arrow = UIFactory.Img("You", mapRect, Vector2.zero, new Vector2(12, 12), Color.white, UIFactory.LoadSprite("Art/UI/map_arrow")).rectTransform;
             UIFactory.LLabel("You", W, new Vector2(-size.x / 2 + 50, -size.y / 2 - 22), new Vector2(90, 16), "▲ = tú", "▲ = you", UIFactory.Faded);
         }
@@ -116,6 +119,7 @@ namespace LLG
         {
             base.Update();
             if (!Open) return;
+            questDots.Refresh();
             var p = player.position;
             arrow.anchoredPosition = new Vector2(p.x * Scale - size.x / 2, size.y / 2 + p.y * Scale);
             float[] angles = { 180, -90, 0, 90 };

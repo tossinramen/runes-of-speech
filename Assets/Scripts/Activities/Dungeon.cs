@@ -400,7 +400,7 @@ namespace LLG
         public void Build(Transform canvas, VillageController owner)
         {
             village = owner;
-            var panel = UIFactory.Panel("Battle", canvas, new Vector2(0, -2), new Vector2(600, 344));
+            var panel = UIFactory.Popup("Battle", canvas, new Vector2(0, -2), new Vector2(600, 344));
             window = panel.gameObject;
             var w = window.transform;
             UIFactory.Img("Arena", w, new Vector2(0, 52), new Vector2(560, 150), new Color32(96, 124, 84, 255));

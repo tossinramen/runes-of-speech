@@ -552,9 +552,188 @@ namespace LLG
 
         // ------------------------------------------------------------ every frame
 
+        // ------------------------------------------------------------ the dotted quest path on the maps
+
+        /// <summary>Village tiles from you to where your newest quest wants you to go (empty = nowhere to show).
+        /// Drawn as a dotted line on the minimap and the big map. <see cref="QuestRouteVersion"/> changes when it does.</summary>
+        public List<Vector2Int> QuestRoute { get; } = new List<Vector2Int>();
+        public int QuestRouteVersion { get; private set; }
+        float routeTimer;
+        Vector2Int routeFrom = new Vector2Int(-1, -1), routeTo = new Vector2Int(-1, -1);
+        readonly Dictionary<char, List<Vector2Int>> findCache = new Dictionary<char, List<Vector2Int>>();
+
+        // which person or thing (map letters / villager markers) runs each activity
+        static readonly Dictionary<string, string> ActivityAt = new Dictionary<string, string>
+        {
+            { "archery", "4A" }, { "forge", "U" }, { "articles", "x" }, { "harvestgame", "Ψ" }, { "pairs", "3" }, { "simon", "3" },
+            { "hide", "3" }, { "serestar", "μ" }, { "serestarstreak", "μ" }, { "courtesy", "ν" }, { "bingo", "ο" }, { "intruso", "%" },
+            { "music", "!ñ" }, { "clock", "κч" }, { "crier", "τ" }, { "haggle", "π" }, { "mural", "ωш" }, { "post", "ϒ" },
+            { "letter", "ϒП" }, { "apothecary", "ϕ" }, { "tailor", "ϖФ" }, { "library", "ϗ" }, { "wordle", "ϗЭ" }, { "gym", "ϙЯ" },
+            { "detective", "ϛ" }, { "lunaday", "ϟЩ" }, { "dice", "ρШ" }, { "cards", "σШ" }, { "furniture", "ψЦ" }, { "kitchen", "6E" },
+            { "fishing", "Œ" }, { "mining", "Ŭ" },
+        };
+
+        void UpdateQuestRoute()
+        {
+            routeTimer -= Time.unscaledDeltaTime;
+            if (routeTimer > 0) return;
+            routeTimer = 0.4f;
+            var from = ToVillage(VillageMap.TileAt(player.transform.position));
+            var to = from == null ? null : QuestTarget(from.Value);
+            if (from == null || to == null || Vector2Int.Distance(from.Value, to.Value) < 2.5f)
+            {
+                if (QuestRoute.Count > 0) { QuestRoute.Clear(); QuestRouteVersion++; }
+                routeFrom = routeTo = new Vector2Int(-1, -1);
+                return;
+            }
+            if (from.Value == routeFrom && to.Value == routeTo) return;
+            routeFrom = from.Value;
+            routeTo = to.Value;
+            FindRoute(routeFrom, routeTo, QuestRoute);
+            QuestRouteVersion++;
+        }
+
+        /// <summary>The newest quest that has somewhere to go: hand-in person when it's done, otherwise
+        /// the next objective's person / building / place. Objectives with no place (read 5 things) have no line.</summary>
+        Vector2Int? QuestTarget(Vector2Int from)
+        {
+            var list = GameState.Data.quests;
+            for (int k = list.Count - 1; k >= 0; k--)
+            {
+                var st = list[k];
+                var q = Quests.Get(st.id);
+                if (q == null) continue;
+                if (Quests.Complete(q))
+                {
+                    if (q.turnIn == '\0') continue;
+                    var hand = Nearest(q.turnIn.ToString(), from);
+                    if (hand != null) return hand;
+                    continue;
+                }
+                for (int i = 0; i < q.objectives.Length; i++)
+                {
+                    var o = q.objectives[i];
+                    if ((i < st.progress.Count ? st.progress[i] : 0) >= o.count) continue;
+                    if (o.type == "go" && Quests.Places.TryGetValue(o.arg, out var place)) return new Vector2Int(place.x, place.y);
+                    if (o.type == "enter" && layout.areas != null)
+                    {
+                        var a = System.Array.Find(layout.areas, x => x.key == o.arg);
+                        if (a != null) { var door = ToVillage(new Vector2Int(a.x + a.w / 2, a.y + a.h / 2)); if (door != null) return door; }
+                        continue;
+                    }
+                    var at = Nearest(WhereIs(o), from);
+                    if (at != null) return at;
+                }
+            }
+            return null;
+        }
+
+        static string WhereIs(Quests.Objective o)
+        {
+            switch (o.type)
+            {
+                case "score": case "play": case "win": return ActivityAt.TryGetValue(o.arg, out var s) ? s : null;
+                case "touch": case "convo": case "talk": return string.IsNullOrEmpty(o.arg) || o.arg == "*" ? null : o.arg;
+                case "tale": return "ϗ";
+                case "wordle": return "ϗЭ";
+                case "letter": return "ϒП";
+                case "case": return "ϛ";
+                case "cook": return "6E";
+                case "dicewin": return "ρШ";
+                case "cardwin": return "σШ";
+                case "mine": return "Ŭ";
+                case "catch": case "catchrarity": return "Œ";
+                case "boss": return "Ð";
+                case "lessonpick": return "n";
+                case "enchant": return "ø";
+                case "buy":
+                    if (o.arg.StartsWith("bread")) return "B";
+                    if (o.arg.StartsWith("pet")) return "M";
+                    if (o.arg.StartsWith("pickaxe")) return "Ŭ";
+                    if (o.arg.StartsWith("rod")) return "Œ";
+                    if (o.arg.StartsWith("seed")) return "]";
+                    return null;
+                default: return null;
+            }
+        }
+
+        /// <summary>The closest village tile (from where you are) of any of these villagers / map letters.</summary>
+        Vector2Int? Nearest(string letters, Vector2Int from)
+        {
+            if (string.IsNullOrEmpty(letters)) return null;
+            Vector2Int? best = null;
+            float bestD = float.MaxValue;
+            void Try(Vector2Int tile)
+            {
+                var v = ToVillage(tile);
+                if (v == null) return;
+                float d = (v.Value - from).sqrMagnitude;
+                if (d < bestD) { bestD = d; best = v; }
+            }
+            foreach (char c in letters)
+            {
+                if (villagers.TryGetValue(c, out var person) && person.Sprite != null && person.Sprite.gameObject.activeInHierarchy)
+                    Try(VillageMap.TileAt(person.Sprite.transform.position));
+                if (!findCache.TryGetValue(c, out var tiles)) findCache[c] = tiles = Map.Find(c);
+                foreach (var t in tiles) Try(t);
+            }
+            return best;
+        }
+
+        /// <summary>A tile in the village stays as it is; a tile inside a building becomes that building's door.</summary>
+        Vector2Int? ToVillage(Vector2Int tile)
+        {
+            if (layout.areas == null || layout.areas.Length == 0) return tile;
+            var village = layout.areas[0];
+            for (int hop = 0; hop < 5; hop++)
+            {
+                if (village.Contains(tile)) return tile;
+                Area inside = null;
+                foreach (var a in layout.areas) if (a != village && a.Contains(tile)) { inside = a; break; }
+                if (inside == null || layout.portals == null) return null;
+                Portal way = null;
+                foreach (var p in layout.portals)
+                    if (inside.Contains(new Vector2Int(p.tx, p.ty)) && !inside.Contains(new Vector2Int(p.x, p.y))) { way = p; break; }
+                if (way == null) return null;
+                tile = new Vector2Int(way.x, way.y);
+            }
+            return null;
+        }
+
+        /// <summary>A walking route (breadth-first over walkable tiles). If there is none, a straight line.</summary>
+        void FindRoute(Vector2Int from, Vector2Int to, List<Vector2Int> route)
+        {
+            route.Clear();
+            var village = layout.areas != null && layout.areas.Length > 0 ? layout.areas[0] : new Area { w = Map.Width, h = Map.Height };
+            var cameFrom = new Dictionary<Vector2Int, Vector2Int>();
+            var queue = new Queue<Vector2Int>();
+            queue.Enqueue(from);
+            cameFrom[from] = from;
+            Vector2Int[] steps = { Vector2Int.right, Vector2Int.left, Vector2Int.up, Vector2Int.down };
+            bool found = false;
+            Vector2Int end = from;
+            while (queue.Count > 0 && cameFrom.Count < 30000)
+            {
+                var c = queue.Dequeue();
+                if (Mathf.Abs(c.x - to.x) + Mathf.Abs(c.y - to.y) <= 1) { found = true; end = c; break; }
+                foreach (var s in steps)
+                {
+                    var n = c + s;
+                    if (cameFrom.ContainsKey(n) || !village.Contains(n) || !Map.Walkable(n)) continue;
+                    cameFrom[n] = c;
+                    queue.Enqueue(n);
+                }
+            }
+            if (!found) { route.Add(from); route.Add(to); return; }
+            route.Add(to);
+            for (var c = end; ; c = cameFrom[c]) { route.Add(c); if (c == from) break; }
+            route.Reverse();
+        }
+
         void Update()
         {
             var stats = GameState.Data.stats;
+            UpdateQuestRoute();
 
             hungerTimer += Time.deltaTime * (player.Running ? 2f : 1f);     // running makes you hungry faster
             if (hungerTimer >= 8f) { hungerTimer = 0; stats.GetHungrier(1); }
@@ -1000,7 +1179,7 @@ namespace LLG
         {
             string id = what.ToString();
             if (!GameState.Data.peopleMet.Contains(id)) { GameState.Data.peopleMet.Add(id); }
-            Quests.Count("talkn");
+            Quests.Count("talkn", unique: "met:" + id);
             Quests.Count("talk", id);
         }
 
@@ -1254,7 +1433,8 @@ namespace LLG
 
             if (word == null) return;
             hud.ShowWordLabel(anchor, word, english, speak);
-            if (wordsRead.Add(word)) { GameState.AddXp(SkillType.Reading, 2); Quests.Count("read"); }
+            if (wordsRead.Add(word)) GameState.AddXp(SkillType.Reading, 2);
+            Quests.Count("read", unique: "read:" + word);
         }
 
         /// <summary>The letter of the object drawn on top at this spot (so clicking a roof reads the building).</summary>

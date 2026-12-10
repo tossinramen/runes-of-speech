@@ -98,6 +98,15 @@ namespace LLG
             return img;
         }
 
+        /// <summary>A popup window: a panel that keeps a clear border inside its edge (see PanelFit). Use this for
+        /// every window that pops up, so nothing ever touches or sticks out of the edge.</summary>
+        public static Image Popup(string name, Transform parent, Vector2 pos, Vector2 size)
+        {
+            var img = Panel(name, parent, pos, size);
+            img.gameObject.AddComponent<PanelFit>().Init();
+            return img;
+        }
+
         /// <summary>Rounded box tinted any colour (used for buttons and colour swatches).</summary>
         public static Image Box(string name, Transform parent, Vector2 pos, Vector2 size, Color color)
         {

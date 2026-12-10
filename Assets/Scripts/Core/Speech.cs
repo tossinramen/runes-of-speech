@@ -39,11 +39,22 @@ namespace LLG
             return clip;
         }
 
+        static readonly System.Collections.Generic.List<(string text, string language)> waiting = new System.Collections.Generic.List<(string, string)>();
+
+        public static void FlushWaiting()
+        {
+            var list = waiting.ToArray();
+            waiting.Clear();
+            foreach (var (t, l) in list) Play(t, l);
+        }
+
         public static bool Has(string text, string language) => Clip(text, language) != null;
 
         /// <summary>Speaks the text. language: "es" (the language being learned) or "en".</summary>
         public static void Play(string text, string language)
         {
+            // a game's rules card is up: say it once you press "¡A jugar!" (so you don't miss the town crier)
+            if (GameCard.IntroShowing) { waiting.Add((text, language)); return; }
             var clip = Clip(text, language);
             if (clip != null) { AudioManager.PlayVoice(clip); return; }
             // no recording: the Windows voice says it live (and keeps it for next time)

@@ -4,7 +4,7 @@ using UnityEngine;
 
 namespace LLG
 {
-    [Serializable] public class QuestState { public int id; public List<int> progress = new List<int>(); }
+    [Serializable] public class QuestState { public int id; public List<int> progress = new List<int>(); public List<string> seen = new List<string>(); }
 
     /// <summary>
     /// Quests, like World of Warcraft: givers have a ! over their head, you accept, objectives fill in by
@@ -464,7 +464,7 @@ namespace LLG
 
         // ------------------------------------------------------------ the game reports what you do
         /// <summary>Something happened: add to every active objective of this type (and matching arg).</summary>
-        public static void Count(string type, string arg = "", int amount = 1, int level = 0)
+        public static void Count(string type, string arg = "", int amount = 1, int level = 0, string unique = null)
         {
             if (D == null) return;
             bool any = false;
@@ -472,6 +472,10 @@ namespace LLG
             {
                 var q = Get(st.id);
                 if (q == null) continue;
+                if (st.seen == null) st.seen = new List<string>();
+                // "unique" things (words read...) count once per quest, from when the quest was accepted
+                if (unique != null && st.seen.Contains(unique)) continue;
+                bool counted = false;
                 for (int i = 0; i < q.objectives.Length; i++)
                 {
                     var o = q.objectives[i];
@@ -479,17 +483,23 @@ namespace LLG
                     while (st.progress.Count <= i) st.progress.Add(0);
                     if (st.progress[i] >= o.count) continue;
                     st.progress[i] = Math.Min(o.count, st.progress[i] + amount);
-                    any = true;
+                    any = counted = true;
                     if (st.progress[i] >= o.count) GameState.Say("✔ " + o.es);
+                    else if (o.count > 1) GameState.Say(o.es + "  " + st.progress[i] + "/" + o.count);
                 }
+                if (counted && unique != null) st.seen.Add(unique);
                 if (any && q.turnIn == '\0' && Complete(q)) Finish(q);
             }
             if (any) Changed?.Invoke();
         }
 
         /// <summary>A round of an activity ended with this result: counts for "play" and for "score" (best round).</summary>
+        /// <summary>A round of some activity just ended (GameWindow shows the "game over" card).</summary>
+        public static event Action<string, int> Scored;
+
         public static void Score(string activity, int value)
         {
+            Scored?.Invoke(activity, value);
             if (D == null) return;
             if (!D.activitiesPlayed.Contains(activity)) D.activitiesPlayed.Add(activity);
             Count("play", activity);

@@ -646,9 +646,9 @@ namespace LLG
         public void Build(Transform canvas, VillageController owner)
         {
             CreateWindow(canvas, owner, new Vector2(0, -6), new Vector2(600, 330), "El mural", "The Mural");
-            info = UIFactory.Label("Info", W, new Vector2(0, 114), new Vector2(560, 16), "", UIFactory.Faded, TextAnchor.MiddleCenter, 12);
-            instruction = UIFactory.Label("Instr", W, new Vector2(0, 94), new Vector2(560, 20), "", UIFactory.Purple, TextAnchor.MiddleCenter, 16);
-            var canvasRect = UIFactory.Box("Wall", W, new Vector2(-110, -4), new Vector2(310, 190), new Color32(200, 190, 170, 255)).transform;
+            info = UIFactory.Label("Info", W, new Vector2(0, 118), new Vector2(540, 16), "", UIFactory.Faded, TextAnchor.MiddleCenter, 12);
+            instruction = UIFactory.Label("Instr", W, new Vector2(0, 98), new Vector2(540, 20), "", UIFactory.Purple, TextAnchor.MiddleCenter, 16);
+            var canvasRect = UIFactory.Box("Wall", W, new Vector2(-116, -18), new Vector2(310, 190), new Color32(200, 190, 170, 255)).transform;
             foreach (var p in Scene)
             {
                 var img = UIFactory.Img(p.id, canvasRect, p.pos, p.size, new Color32(252, 250, 244, 255), p.round ? UIFactory.LoadSprite("Art/UI/minimap_mask") : null);
@@ -663,10 +663,10 @@ namespace LLG
             for (int i = 0; i < Paints.Length; i++)
             {
                 int c = i;
-                UIFactory.Btn("Paint", W, new Vector2(150 + (i % 2) * 100, 64 - (i / 2) * 30), new Vector2(94, 26), Paints[i].es, new Color32(130, 120, 110, 255), () => { colour = c; feedback.text = "Pincel: " + Paints[c].es; });
+                UIFactory.Btn("Paint", W, new Vector2(128 + (i % 2) * 96, 66 - (i / 2) * 30), new Vector2(90, 26), Paints[i].es, new Color32(130, 120, 110, 255), () => { colour = c; feedback.text = "Pincel: " + Paints[c].es; });
             }
-            feedback = UIFactory.Label("Feedback", W, new Vector2(200, -96), new Vector2(200, 30), "", UIFactory.Ink, TextAnchor.MiddleCenter, 12);
-            UIFactory.LBtn("Leave", W, new Vector2(200, -130), new Vector2(140, 22), "Salir", "Leave", UIFactory.Red, Close);
+            feedback = UIFactory.Label("Feedback", W, new Vector2(176, -96), new Vector2(190, 30), "", UIFactory.Ink, TextAnchor.MiddleCenter, 12);
+            UIFactory.LBtn("Leave", W, new Vector2(176, -130), new Vector2(140, 22), "Salir", "Leave", UIFactory.Red, Close);
         }
 
         public void Begin()

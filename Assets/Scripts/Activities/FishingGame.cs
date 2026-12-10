@@ -132,7 +132,7 @@ namespace LLG
         public void Build(Transform canvas, VillageController owner)
         {
             village = owner;
-            window = UIFactory.Panel("Fishing", canvas, new Vector2(0, -8), new Vector2(600, 320)).gameObject;
+            window = UIFactory.Popup("Fishing", canvas, new Vector2(0, -8), new Vector2(600, 320)).gameObject;
             var w = window.transform;
             UIFactory.TranslateButton(w, new Vector2(-270, 136));
             UIFactory.LLabel("Title", w, new Vector2(0, 136), new Vector2(460, 28), "La pesca", "Fishing", UIFactory.Purple, TextAnchor.MiddleCenter, 24, true);
@@ -169,11 +169,13 @@ namespace LLG
         public void Begin(bool inRiver = false)
         {
             river = inRiver;
+            bool wasOpen = window.activeSelf;
             window.SetActive(true);
             window.transform.SetAsLastSibling();
             window.GetComponent<TranslateToggle>()?.Set(false);
             if (baitIndex < 0 || !HasBait(baitIndex)) baitIndex = BestBait();
             Cast();
+            if (!wasOpen) GameCard.For(window.transform, this, Close).ShowIntro("FishingGame");
         }
 
         // ------------------------------------------------------------ gear and bait

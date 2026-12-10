@@ -35,7 +35,7 @@ namespace LLG
         public void Build(Transform canvas, VillageController owner)
         {
             village = owner;
-            window = UIFactory.Panel("Archery", canvas, new Vector2(0, -8), new Vector2(600, 316)).gameObject;
+            window = UIFactory.Popup("Archery", canvas, new Vector2(0, -8), new Vector2(600, 316)).gameObject;
             var w = window.transform;
             UIFactory.TranslateButton(w, new Vector2(-270, 134));
             UIFactory.LLabel("Title", w, new Vector2(0, 134), new Vector2(460, 28), "Tiro con arco", "Archery", UIFactory.Purple, TextAnchor.MiddleCenter, 24, true);
@@ -80,11 +80,13 @@ namespace LLG
             hits = 0;
             arrows = 3;
             playing = true;
+            bool wasOpen = window.activeSelf;
             window.SetActive(true);
             range.SetActive(true);
             hintButton.gameObject.SetActive(true);
             summary.text = "";
             NextRound();
+            if (!wasOpen) GameCard.For(window.transform, this, Close).ShowIntro("ArcheryGame");
         }
 
         void NextRound()
@@ -186,6 +188,7 @@ namespace LLG
         void Finish()
         {
             Quests.Score("archery", hits);
+            GameCard.For(window.transform, this, Close).ShowEndSoon("ArcheryGame", Begin, Close);
             playing = false;
             range.SetActive(false);
             hintButton.gameObject.SetActive(false);

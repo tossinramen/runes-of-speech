@@ -204,6 +204,14 @@ Spoken audio for new words is made by `Tools/audio/generate_speech.py` (needs th
 
 ## Activities
 
+**Every mini-game starts with a rules card** ("Cómo se juega · How to play": the rules in Spanish, the English under
+them). The game waits until you press **¡A jugar!** (or Enter); Esc or x leaves. Mining and fishing show it the first
+time each session. **When a round ends** (won or lost) a **"¡Fin de la partida!"** card comes up after a moment with
+**Otra vez** (play again) and **Salir** (leave), so a game never just stops.
+
+**Every window keeps a clear border** (14 px) inside its edge: if anything would touch or cross the edge, the window
+grows (the title bar moves with it), and if it would then not fit on the screen it shrinks a little.
+
 | Activity | Where | How it works | Rewards |
 |---|---|---|---|
 | **Tiro con arco** (Archery) | Archery range (north-east), Don Felipe | English word shown; shoot the target with the Spanish word (an arrow flies to it). 8 rounds, 3 arrows, timer. Hint (2 mana) removes a wrong target. A bow equipped gives more time. | 4 gold per hit (+⅓ in Lexa), XP |
@@ -1084,11 +1092,20 @@ key Spanish in purple) and press **Aceptar**. Objectives fill in by themselves a
 minimap shows your next steps, **? name** (who to hand each quest in to; yellow when it's ready) and up to two
 **! quest · name** lines (quests you can pick up, and from whom). **Click any tracker entry** to open it in the quest
 log; the globe button there switches the title and objectives to English. **J** opens the quest log (Activas /
-Hechas, Seguir = pin to the tracker, Abandonar). Rewards: XP (a share of the level: S 10%, M 20%, L 35%, XL 60%), gold, sometimes Lexa and an item.
+Hechas, Seguir = pin to the tracker, Abandonar).
+
+**The dotted line:** your newest quest that has somewhere to go draws a **yellow dotted line** along the streets on
+the minimap and the big map (M), from you to the target, with a **?** marker at the end. The target is the hand-in
+person once the quest is done; otherwise the person, object or building of the next objective (a building's door if
+they're inside). Objectives with no fixed place ("Read 5 things") have no line.
+
+**Counting:** "Read N things" counts each *different* thing you read after accepting the quest (each step shows
+"2/5"); "Talk to N people" counts each person once. Rewards: XP (a share of the level: S 10%, M 20%, L 35%, XL 60%), gold, sometimes Lexa and an item.
 
 - The first quest starts by itself when you arrive (go and talk to Abuela Rosa).
-- **About 80 story and activity quests** so far, from "Un extraño en Valdeluz" to "El Rey Demonio" (the full list of
-  124 is planned in [EXPANSION_PLAN.md](EXPANSION_PLAN.md) section 6).
+- **81 story quests** so far, from "Un extraño en Valdeluz" to "Otros valles". **Every quest in order, with what it
+  teaches, and the order of the lessons: [QUEST_LIST.md](QUEST_LIST.md)** (made by `python Tools/list_quests.py`).
+  The full plan of 124 is in [EXPANSION_PLAN.md](EXPANSION_PLAN.md) section 6.
 - Each boss has a **"La preparación"** quest and will only fight once you've played that floor's training
   activities (Sabia tells you which are missing).
 - **Daily quests:** the board in the town hall (el tablón, or the mayor) offers **4 dailies a day** from a pool of 10

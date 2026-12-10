@@ -17,7 +17,7 @@ namespace LLG
         {
             village = owner;
             options = optionsWindow;
-            window = UIFactory.Panel("GameMenu", canvas, new Vector2(0, 0), new Vector2(300, 220)).gameObject;
+            window = UIFactory.Popup("GameMenu", canvas, new Vector2(0, 0), new Vector2(300, 220)).gameObject;
             var w = window.transform;
             UIFactory.TranslateButton(w, new Vector2(-118, 78));
             UIFactory.LLabel("Title", w, new Vector2(0, 78), new Vector2(200, 28), "Menú", "Menu", UIFactory.Purple, TextAnchor.MiddleCenter, 24, true);

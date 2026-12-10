@@ -22,22 +22,42 @@ namespace LLG
         protected void CreateWindow(Transform canvas, VillageController owner, Vector2 pos, Vector2 size, string spanish, string english)
         {
             village = owner;
-            window = UIFactory.Panel(GetType().Name, canvas, pos, size).gameObject;
-            UIFactory.TranslateButton(W, new Vector2(-size.x / 2 + 30, size.y / 2 - 24));
+            window = UIFactory.Popup(GetType().Name, canvas, pos, size).gameObject;
+            var globe = (RectTransform)UIFactory.TranslateButton(W, new Vector2(-size.x / 2 + 30, size.y / 2 - 24)).transform;
             translate = window.GetComponent<TranslateToggle>();
-            UIFactory.LLabel("Title", W, new Vector2(0, size.y / 2 - 24), new Vector2(size.x - 80, 28), spanish, english,
-                UIFactory.Purple, TextAnchor.MiddleCenter, 24, true);
-            UIFactory.Btn("Close", W, new Vector2(size.x / 2 - 34, size.y / 2 - 24), new Vector2(24, 22), "x", UIFactory.Red, Close);
+            var title = (RectTransform)UIFactory.LLabel("Title", W, new Vector2(0, size.y / 2 - 24), new Vector2(size.x - 80, 28), spanish, english,
+                UIFactory.Purple, TextAnchor.MiddleCenter, 24, true).transform;
+            var close = (RectTransform)UIFactory.Btn("Close", W, new Vector2(size.x / 2 - 34, size.y / 2 - 24), new Vector2(24, 22), "x", UIFactory.Red, Close).transform;
+            // if the window has to grow to keep its border (PanelFit), the title bar moves with the edge
+            var fit = window.GetComponent<PanelFit>();
+            fit.AddChrome(globe); fit.AddChrome(title); fit.AddChrome(close);
+            fit.Resized += half =>
+            {
+                globe.anchoredPosition = new Vector2(-half.x + 30, half.y - 24);
+                title.anchoredPosition = new Vector2(0, half.y - 24);
+                close.anchoredPosition = new Vector2(half.x - 34, half.y - 24);
+            };
             window.SetActive(false);
+            if (GameCard.Games.ContainsKey(GetType().Name)) Quests.Scored += OnRoundEnded;
         }
 
-        /// <summary>Shows the window in Spanish.</summary>
+        /// <summary>Game windows: when the round ends, the "¡Fin de la partida!" card (play again / leave).</summary>
+        void OnRoundEnded(string activity, int value)
+        {
+            if (this == null || !Open || GameCard.Games[GetType().Name].activity != activity) return;
+            var begin = GetType().GetMethod("Begin", Type.EmptyTypes);
+            GameCard.For(W, this, Close).ShowEndSoon(GetType().Name, begin == null ? (Action)null : () => begin.Invoke(this, null), Close);
+        }
+
+        /// <summary>Shows the window in Spanish. Games show their rules card first (GameCard).</summary>
         protected void OpenWindow()
         {
+            bool wasOpen = Open;
             openedFrame = Time.frameCount;
             window.SetActive(true);
             window.transform.SetAsLastSibling();
             translate.Set(false);
+            if (!wasOpen && GameCard.Games.ContainsKey(GetType().Name)) GameCard.For(W, this, Close).ShowIntro(GetType().Name);
         }
 
         public void Close()

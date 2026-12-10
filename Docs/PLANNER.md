@@ -14,6 +14,10 @@ dungeon, villains, battles, crops, music) · [Activity ideas](#activity-ideas) �
 **The big plan for what comes next is in [EXPANSION_PLAN.md](EXPANSION_PLAN.md)** (lesson curriculum, new activities, zones, quest system, 124 quests, build order).
 
 ### 0. Expansion (from EXPANSION_PLAN.md), what's left
+
+- **U00 alphabet and pronunciation lesson** (letters, ñ, ll, rr, accents): there is none yet; it would come before U01
+- **Readable font**: decide on a clearer body font (see the chat notes)
+- Rules cards for the walking games (Simón dice, El escondite, El cartero): they still explain themselves in the banner
 - [ ] **Play-test the 19 new village activities** in the editor and tune difficulty and rewards
 - [ ] Zone D, the fair: El laberinto (N17), El adivino (N18), Las carreras de caracoles (N33), El trovador (N21)
 - [ ] Zone B, the mountains: El pastor (N13), El pronóstico (N19) and weather, boars and bears
@@ -210,6 +214,13 @@ From the brainstorm, each also listed as a to-do in section 2:
 ---
 
 ## Done ✅
+
+- ~~Dotted line on the map to the quest target~~ ✅ (minimap + big map, follows the streets)
+- ~~Every window keeps a border from its edge~~ ✅ (PanelFit on every popup; the mural layout fixed too)
+- ~~Rules card before every game, and a "game over" card at the end~~ ✅ (GameCard)
+- ~~"Lee 5 cosas" didn't count~~ ✅ (counts things read after accepting; shows 2/5; people count once)
+- ~~Correos and the carpentry moved away from the river~~ ✅
+- ~~List of every quest and the lesson order~~ ✅ ([QUEST_LIST.md](QUEST_LIST.md))
 
 Finished tasks, struck through.
 

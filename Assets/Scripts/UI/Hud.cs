@@ -265,6 +265,8 @@ namespace LLG
                 UIFactory.Img("Place", mapImage, pos, dot ? new Vector2(6, 6) : new Vector2(12, 12),
                     dot ? (Color)new Color32(255, 220, 90, 255) : danger ? new Color(1, 0.6f, 0.6f) : Color.white, UIFactory.LoadSprite(icon));
             }
+            var mapSize = size;
+            questDots = new QuestPathDots(mapImage, t => new Vector2((t.x + 0.5f) * 4 * MapZoom - mapSize.x / 2, mapSize.y / 2 - (t.y + 0.5f) * 4 * MapZoom), 8, 3);
             mapArrow = UIFactory.Img("You", mask.transform, Vector2.zero, new Vector2(11, 11), Color.white, UIFactory.LoadSprite("Art/UI/map_arrow")).rectTransform;
             UIFactory.Img("Ring", root, Vector2.zero, new Vector2(MapSize + 8, MapSize + 8), Color.white, UIFactory.LoadSprite("Art/UI/minimap_ring"));
             zone = UIFactory.Label("Zone", canvas, MapCentre + new Vector2(0, -MapSize / 2 - 12), new Vector2(180, 18), GameConfig.TownName, Color.white);
@@ -282,9 +284,12 @@ namespace LLG
             }
         }
 
+        QuestPathDots questDots;
+
         void UpdateMinimap()
         {
             if (mapImage == null || player == null || !minimap.activeSelf) return;
+            questDots?.Refresh();
             var size = mapImage.sizeDelta;
             float px = player.position.x * 4 * MapZoom, py = -player.position.y * 4 * MapZoom;
             mapImage.anchoredPosition = new Vector2(size.x / 2 - px, py - size.y / 2);

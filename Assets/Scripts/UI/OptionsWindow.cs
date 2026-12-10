@@ -31,7 +31,7 @@ namespace LLG
 
         public void Build(Transform canvas)
         {
-            window = UIFactory.Panel("Options", canvas, new Vector2(0, -6), new Vector2(580, 324)).gameObject;
+            window = UIFactory.Popup("Options", canvas, new Vector2(0, -6), new Vector2(580, 324)).gameObject;
             var w = window.transform;
             UIFactory.TranslateButton(w, new Vector2(-260, 134));
             UIFactory.LLabel("Title", w, new Vector2(0, 134), new Vector2(400, 28), "Opciones", "Options", UIFactory.Purple, TextAnchor.MiddleCenter, 24, true);

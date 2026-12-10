@@ -12,7 +12,7 @@ namespace LLG
 
         public WorldBanner(Transform canvas, string name)
         {
-            var panel = UIFactory.Panel(name, canvas, new Vector2(0, 116), new Vector2(440, 54));
+            var panel = UIFactory.Popup(name, canvas, new Vector2(0, 116), new Vector2(440, 54));
             panel.raycastTarget = false;
             root = panel.gameObject;
             big = UIFactory.Label("Big", root.transform, new Vector2(0, 8), new Vector2(420, 26), "", UIFactory.Purple, TextAnchor.MiddleCenter, 24, true);
