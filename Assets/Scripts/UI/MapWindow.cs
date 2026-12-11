@@ -32,6 +32,8 @@ namespace LLG
 
         RectTransform mapRect, arrow;
         QuestPathDots questDots;
+        RectTransform questMarks;
+        readonly List<Image> marks = new List<Image>();
         readonly List<Rect> used = new List<Rect>();
         LocalizedText tooltip;
         Transform player;
@@ -68,6 +70,7 @@ namespace LLG
             foreach (var (es, en, x, y) in Regions)
                 Place(new Vector2Int(x, y), es, en, new Color32(255, 236, 150, 255));
             questDots = new QuestPathDots(UIFactory.Rect("QuestRoute", mapRect, Vector2.zero, size), TileToMap, 7, 3);
+            questMarks = UIFactory.Rect("QuestMarks", mapRect, Vector2.zero, size);      // after the name plates: drawn in front of them
             arrow = UIFactory.Img("You", mapRect, Vector2.zero, new Vector2(12, 12), Color.white, UIFactory.LoadSprite("Art/UI/map_arrow")).rectTransform;
             UIFactory.LLabel("You", W, new Vector2(-size.x / 2 + 50, -size.y / 2 - 22), new Vector2(90, 16), "▲ = tú", "▲ = you", UIFactory.Faded);
         }
@@ -108,6 +111,32 @@ namespace LLG
             UIFactory.Outline(label);
         }
 
+        /// <summary>! (a quest to pick up) and ? (one to hand in) over people, in front of the name plates.</summary>
+        void RefreshMarks()
+        {
+            var v = VillageController.Instance;
+            int used = 0;
+            if (v != null)
+                foreach (var (tile, mark) in v.QuestMarkers)
+                {
+                    if (marks.Count <= used)
+                    {
+                        var img = UIFactory.Img("Mark", questMarks, Vector2.zero, new Vector2(11, 16), Color.white);
+                        img.raycastTarget = false;
+                        var o = img.gameObject.AddComponent<Outline>();
+                        o.effectColor = new Color(0.1f, 0.05f, 0.05f, 1f);
+                        marks.Add(img);
+                    }
+                    var m = marks[used++];
+                    m.gameObject.SetActive(true);
+                    m.sprite = UIFactory.LoadSprite(mark == '?' ? "Art/UI/quest_turnin" : "Art/UI/quest_bang");
+                    m.rectTransform.anchoredPosition = TileToMap(tile) + new Vector2(0, 6);
+                }
+            for (int i = used; i < marks.Count; i++) marks[i].gameObject.SetActive(false);
+            questMarks.SetAsLastSibling();
+            arrow.SetAsLastSibling();
+        }
+
         public void Toggle()
         {
             if (Open) { Close(); return; }
@@ -120,6 +149,7 @@ namespace LLG
             base.Update();
             if (!Open) return;
             questDots.Refresh();
+            RefreshMarks();
             var p = player.position;
             arrow.anchoredPosition = new Vector2(p.x * Scale - size.x / 2, size.y / 2 + p.y * Scale);
             float[] angles = { 180, -90, 0, 90 };

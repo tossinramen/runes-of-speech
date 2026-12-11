@@ -564,6 +564,8 @@ namespace LLG
         /// Drawn as a dotted line on the minimap and the big map. <see cref="QuestRouteVersion"/> changes when it does.</summary>
         public List<Vector2Int> QuestRoute { get; } = new List<Vector2Int>();
         public int QuestRouteVersion { get; private set; }
+        /// <summary>People with a quest for you (!) or one to hand in (?), as village tiles (a building's door if they're inside).</summary>
+        public List<(Vector2Int tile, char mark)> QuestMarkers { get; } = new List<(Vector2Int, char)>();
         float routeTimer;
         Vector2Int routeFrom = new Vector2Int(-1, -1), routeTo = new Vector2Int(-1, -1);
         readonly Dictionary<char, List<Vector2Int>> findCache = new Dictionary<char, List<Vector2Int>>();
@@ -584,6 +586,14 @@ namespace LLG
             routeTimer -= Time.unscaledDeltaTime;
             if (routeTimer > 0) return;
             routeTimer = 0.4f;
+            QuestMarkers.Clear();
+            foreach (var kv in villagers)
+            {
+                char m = Quests.Marker(kv.Key);
+                if ((m != '!' && m != '?') || kv.Value.Sprite == null || !kv.Value.Sprite.gameObject.activeInHierarchy) continue;
+                var at = ToVillage(VillageMap.TileAt(kv.Value.Sprite.transform.position));
+                if (at != null) QuestMarkers.Add((at.Value, m));
+            }
             var from = ToVillage(VillageMap.TileAt(player.transform.position));
             var to = from == null ? null : QuestTarget(from.Value);
             if (from == null || to == null || Vector2Int.Distance(from.Value, to.Value) < 2.5f)
@@ -631,7 +641,11 @@ namespace LLG
                     if (at != null) return at;
                 }
             }
-            return null;
+            // nothing to do yet: lead to the nearest person with a new quest (!)
+            Vector2Int? best = null;
+            foreach (var (tile, mark) in QuestMarkers)
+                if (mark == '!' && (best == null || (tile - from).sqrMagnitude < (best.Value - from).sqrMagnitude)) best = tile;
+            return best;
         }
 
         static string WhereIs(Quests.Objective o)

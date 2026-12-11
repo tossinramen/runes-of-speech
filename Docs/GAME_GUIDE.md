@@ -15,7 +15,7 @@ Contents: [Basics](#basics) · [Controls](#controls) · [Stats & XP](#stats--xp)
 | | |
 |---|---|
 | Name | **Runes of Speech** |
-| Money | **Oro (gold)** buys everything (start 80); **Lexa** is for spells and enchantments (start 20). Shown short: 1.5k, 1m. *Testing: every load tops both up to 1m and puts you at level 500 (`GameConfig.GiveTestMoney`, `TestLevel`).* |
+| Money | **Oro (gold)** buys everything (start 80); **Lexa** is for spells and enchantments (start 20). Shown short: 1.5k, 1m. *Testing switch: `GameConfig.GiveTestMoney = true` tops both up to 1m and puts you at level 500 on every load (currently **off**).* |
 | Languages | Spanish (playable); Japanese and Korean shown as "coming soon" |
 | Town | **Valdeluz**, a Spanish village |
 | Style | 16-bit pixel art with fake depth: buildings have side walls and shadows, and you walk behind things |
@@ -26,6 +26,9 @@ Contents: [Basics](#basics) · [Controls](#controls) · [Stats & XP](#stats--xp)
 ## Controls
 
 All keys can be changed in **Esc → Opciones**.
+
+**The bar above the XP bar:** on the left, **Mochila**: the first six bag slots (click one to eat, drink or put it on);
+on the right, **Hechizos (1-6)**: your six spell slots (press 1-6 or click).
 
 | Key | Does |
 |---|---|
@@ -1096,7 +1099,12 @@ Hechas, Seguir = pin to the tracker, Abandonar).
 **The dotted line:** your newest quest that has somewhere to go draws a **yellow dotted line** along the streets on
 the minimap and the big map (M), from you to the target, with a **?** marker at the end. The target is the hand-in
 person once the quest is done; otherwise the person, object or building of the next objective (a building's door if
-they're inside). Objectives with no fixed place ("Read 5 things") have no line.
+they're inside). If no active quest has somewhere to go, the line leads to the **nearest person with a new quest (!)**.
+Objectives with no fixed place ("Read 5 things") have no line of their own.
+
+**Markers on the maps:** every **!** (new quest) and **?** (quest to hand in) shows on the minimap; people farther
+away are **pinned to the minimap's rim** in their direction (like WoW), and so is the yellow dot of your quest target.
+On the big map the ! and ? are drawn **in front of** the name plates.
 
 **Counting:** "Read N things" counts each *different* thing you read after accepting the quest (each step shows
 "2/5"); "Talk to N people" counts each person once. Rewards: XP (a share of the level: S 10%, M 20%, L 35%, XL 60%), gold, sometimes Lexa and an item.

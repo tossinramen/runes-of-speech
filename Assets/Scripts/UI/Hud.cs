@@ -132,14 +132,29 @@ namespace LLG
         readonly Text[] slotTimers = new Text[6];
         System.Func<string, float> spellCooldown;
 
-        /// <summary>Six spell slots above the XP bar. Press 1-6 (or click a slot) to cast what is in it.</summary>
+        readonly ItemSlotView[] quickBag = new ItemSlotView[6];
+        const float BarY = XpY + 28;                    // the row of slots above the XP bar (a little gap above it)
+        const float BagX = XpX - 160, SpellX = XpX + 22; // the first slot of each group: bag on the left, spells on the right
+
+        /// <summary>Above the XP bar: the first six bag slots on the left (click to use / eat / equip) and the six
+        /// spell slots on the right (press 1-6 or click to cast).</summary>
         public void BuildActionBar(Transform canvas, System.Action<int> use, System.Func<string, float> cooldownLeft)
         {
             spellCooldown = cooldownLeft;
             for (int i = 0; i < 6; i++)
             {
+                int index = i;
+                quickBag[i] = ItemSlotView.Create(canvas, new Vector2(BagX + i * 26, BarY), 24, () => GameState.UseBagSlot(index));
+                quickBag[i].icon.rectTransform.sizeDelta = new Vector2(16, 16);
+            }
+            var bagLabel = UIFactory.Label("BagLabel", canvas, new Vector2(BagX + 65, BarY + 19), new Vector2(150, 12), "Mochila", Color.white, TextAnchor.MiddleCenter, 12);
+            UIFactory.Outline(bagLabel);
+            var spellLabel = UIFactory.Label("SpellLabel", canvas, new Vector2(SpellX + 65, BarY + 19), new Vector2(150, 12), "Hechizos (1-6)", Color.white, TextAnchor.MiddleCenter, 12);
+            UIFactory.Outline(spellLabel);
+            for (int i = 0; i < 6; i++)
+            {
                 int slot = i;
-                var view = ItemSlotView.Create(canvas, new Vector2(XpX - 65 + i * 26, XpY + 24), 24, () => use(slot));
+                var view = ItemSlotView.Create(canvas, new Vector2(SpellX + i * 26, BarY), 24, () => use(slot));
                 slotIcons[i] = view.icon;
                 view.icon.rectTransform.sizeDelta = new Vector2(16, 16);
                 view.count.gameObject.SetActive(false);
@@ -153,6 +168,12 @@ namespace LLG
         void UpdateActionBar()
         {
             if (slotIcons[0] == null) return;
+            var bag = GameState.Data.bag;
+            for (int i = 0; i < 6; i++)
+            {
+                var item = i < bag.Count ? ItemDatabase.Get(bag[i].id) : null;
+                quickBag[i].Show(item == null ? null : UIFactory.LoadSprite("Art/Icons/" + item.icon), item == null ? 0 : bag[i].count, Color.white);
+            }
             var slots = GameState.Data.spellSlots;
             int mana = GameState.Data.stats.mana;
             for (int i = 0; i < 6; i++)
@@ -250,6 +271,7 @@ namespace LLG
             player = playerTransform;
             playerSprite = sprite;
             var root = UIFactory.Rect("MinimapRoot", canvas, MapCentre, new Vector2(MapSize + 8, MapSize + 8));
+            minimapRoot = root;
             minimap = root.gameObject;
             var mask = UIFactory.Img("Minimap", root, Vector2.zero, new Vector2(MapSize, MapSize), new Color32(70, 96, 60, 255), UIFactory.LoadSprite("Art/UI/minimap_mask"));
             mask.gameObject.AddComponent<Mask>().showMaskGraphic = true;
@@ -285,11 +307,54 @@ namespace LLG
         }
 
         QuestPathDots questDots;
+        RectTransform minimapRoot;
+        readonly List<Image> minimapMarks = new List<Image>();
+
+        /// <summary>! and ? for people with quests, and the quest target: on the minimap, or pinned to its rim in their
+        /// direction when they're farther away (like WoW).</summary>
+        void UpdateMinimapMarks()
+        {
+            var v = VillageController.Instance;
+            int used = 0;
+            if (v != null)
+            {
+                foreach (var (tile, mark) in v.QuestMarkers)
+                    Mark(ref used, tile, mark == '?' ? "Art/UI/quest_turnin" : "Art/UI/quest_bang", new Vector2(9, 13), Color.white);
+                if (v.QuestRoute.Count > 1)
+                    Mark(ref used, v.QuestRoute[v.QuestRoute.Count - 1], "Art/UI/map_dot", new Vector2(8, 8), new Color32(255, 226, 80, 255));
+            }
+            for (int i = used; i < minimapMarks.Count; i++) minimapMarks[i].gameObject.SetActive(false);
+        }
+
+        void Mark(ref int used, Vector2Int tile, string sprite, Vector2 size, Color colour)
+        {
+            if (minimapMarks.Count <= used)
+            {
+                var img = UIFactory.Img("QuestMark", minimapRoot, Vector2.zero, size, colour);
+                img.raycastTarget = false;
+                var o = img.gameObject.AddComponent<Outline>();
+                o.effectColor = new Color(0.1f, 0.05f, 0.05f, 0.9f);
+                minimapMarks.Add(img);
+            }
+            var m = minimapMarks[used++];
+            m.gameObject.SetActive(true);
+            m.sprite = UIFactory.LoadSprite(sprite);
+            m.color = colour;
+            var world = VillageMap.Center(tile);
+            var d = (world - (Vector2)player.position) * 4 * MapZoom;
+            float r = MapSize / 2 - 6;
+            bool far = d.magnitude > r;
+            if (far) d = d.normalized * r;
+            m.rectTransform.anchoredPosition = d;
+            m.rectTransform.sizeDelta = far ? size * 0.85f : size;
+            m.transform.SetAsLastSibling();
+        }
 
         void UpdateMinimap()
         {
             if (mapImage == null || player == null || !minimap.activeSelf) return;
             questDots?.Refresh();
+            UpdateMinimapMarks();
             var size = mapImage.sizeDelta;
             float px = player.position.x * 4 * MapZoom, py = -player.position.y * 4 * MapZoom;
             mapImage.anchoredPosition = new Vector2(size.x / 2 - px, py - size.y / 2);
