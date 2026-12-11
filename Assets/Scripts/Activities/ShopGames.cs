@@ -873,6 +873,7 @@ namespace LLG
             if (stronger) { GameState.Data.stats.strength++; GameState.Say("Fuerza +1 (ahora " + GameState.Data.stats.strength + ")"); }
             GameState.Reward(right * 2, right / 5);
             GameState.AddXp(SkillType.Combat, Lessons.Xp(right * 3));
+            GameState.AddXp(SkillType.Listening, Lessons.Xp(right * 2));      // the calls are heard, not read
             Quests.Score("gym", right);
             GameState.Save();
         }

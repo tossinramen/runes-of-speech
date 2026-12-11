@@ -421,6 +421,7 @@ namespace LLG
                 Quests.Count("cardwin");
             }
             GameState.AddXp(SkillType.Grammar, Lessons.Xp(won ? 40 : 12));
+            GameState.AddXp(SkillType.Magic, Lessons.Xp(won ? 20 : 6));       // rune cards
             Quests.Score("cards", won ? Mathf.Max(1, me.stones) : 0);
             GameState.Save();
             Redraw();

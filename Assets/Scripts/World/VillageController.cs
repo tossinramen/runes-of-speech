@@ -109,6 +109,7 @@ namespace LLG
         LunaDayGame lunaDay;
         LetterGame letter;
         FurnitureGame furniture;
+        AlphabetGame alphabet;
         DiceGame dice;
         CardGame cards;
         GameWindow[] expansionWindows;
@@ -229,9 +230,10 @@ namespace LLG
             lunaDay = Add<LunaDayGame>(); lunaDay.Build(canvas, this);
             letter = Add<LetterGame>(); letter.Build(canvas, this);
             furniture = Add<FurnitureGame>(); furniture.Build(canvas, this);
+            alphabet = Add<AlphabetGame>(); alphabet.Build(canvas, this);
             dice = Add<DiceGame>(); dice.Build(canvas, this);
             cards = Add<CardGame>(); cards.Build(canvas, this);
-            expansionWindows = new GameWindow[] { crier, clock, kitchen, apothecary, tailor, mural, haggle, gym, detective, library, wordle, lunaDay, letter, furniture, dice, cards };
+            expansionWindows = new GameWindow[] { crier, clock, kitchen, apothecary, tailor, mural, haggle, gym, detective, library, wordle, lunaDay, letter, furniture, dice, cards, alphabet };
             farm = Add<Farm>(); farm.Build(Map, world, watering);
             options = Add<OptionsWindow>(); options.Build(canvas);
             menu = Add<GameMenu>(); menu.Build(canvas, this, options);
@@ -244,6 +246,7 @@ namespace LLG
             string playerName = PlayerProfile.Current.playerName;
             dialogue.Show("", "¡Hola, " + playerName + "! Bienvenido a " + GameConfig.TownName + ".",
                 "Hello, " + playerName + "! Welcome to " + GameConfig.TownName + ".");
+            Quests.Migrate();                   // old saves: the redone early quests are offered again
             Quests.StartAutomatic();            // the first quest begins when you arrive
         }
 
@@ -442,6 +445,9 @@ namespace LLG
             if (WorldGameRunning && "3ϒ".IndexOf(what) >= 0) { GameState.Say("Ya estás jugando. ¡Termina primero!"); return true; }
             switch (what)
             {
+                case '1':
+                    Then(() => Choose('1', ("El abecedario y los sonidos", "The alphabet and its sounds", alphabet.Begin)));
+                    return true;
                 case '3':
                     Then(() => Choose('3', ("Las parejas", "Pairs", pairs.Begin), ("Simón dice", "Simon Says", simon.Begin), ("El escondite", "Hide and Seek", hide.Begin)));
                     return true;
@@ -882,6 +888,7 @@ namespace LLG
                 if (!a.Contains(tile)) continue;
                 area = a;
                 Quests.Count("enter", a.key);
+                if (a.interior) Discover("area:" + a.key, a.es);
                 hud?.SetArea(a);
                 PlaceCurtains(a);
                 return;
@@ -1140,7 +1147,18 @@ namespace LLG
             }
         }
 
+        /// <summary>The first time you reach a place or go into a building: Exploración (Exploration) XP.</summary>
+        void Discover(string key, string es)
+        {
+            var seen = GameState.Data.placesSeen;
+            if (seen.Contains(key)) return;
+            seen.Add(key);
+            GameState.AddXp(SkillType.Exploration, 15);
+            GameState.Say("¡Lugar nuevo: " + es + "!  +Exploración");
+        }
+
         public void StartIntruso() => intruso.Begin();
+        public void StartAlphabet() => alphabet.Begin();
 
         public bool Sitting => sitting;
 
@@ -1225,7 +1243,7 @@ namespace LLG
                 placeTimer = 1f;
                 var tile = VillageMap.TileAt(player.transform.position);
                 foreach (var kv in Quests.Places)
-                    if (Vector2.Distance(tile, new Vector2(kv.Value.x, kv.Value.y)) <= kv.Value.r) Quests.Count("go", kv.Key);
+                    if (Vector2.Distance(tile, new Vector2(kv.Value.x, kv.Value.y)) <= kv.Value.r) { Quests.Count("go", kv.Key); Discover("place:" + kv.Key, Quests.PlaceNames.TryGetValue(kv.Key, out var n) ? n : kv.Key); }
             }
         }
 

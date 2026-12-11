@@ -29,6 +29,9 @@ namespace LLG
         /// <summary>The rules of every game, by window class name.</summary>
         public static readonly Dictionary<string, Info> Games = new Dictionary<string, Info>
         {
+            { "AlphabetGame", G("alphabet",
+                "Parte 1: escucha el nombre de una letra (\"jota\") y haz clic en esa letra. Parte 2: escucha una palabra y elige cómo se escribe, o contesta una pregunta sobre los sonidos. Después de cada respuesta verás la regla. Pulsa el altavoz para oírlo otra vez.",
+                "Part 1: listen to a letter's name (\"jota\") and click that letter. Part 2: listen to a word and pick how it's spelled, or answer a question about the sounds. After each answer you see the rule. Press the speaker to hear it again.") },
             { "HarvestGame", G("harvestgame",
                 "Arriba dice qué palabras atrapar (por ejemplo: la comida). Mueve la cesta con el ratón o con A / D. Atrapa solo las palabras de ese tema. Una palabra equivocada te quita una vida. Tienes 45 segundos y 3 vidas.",
                 "The top line says which words to catch (for example: food). Move the basket with the mouse or A / D. Catch only words from that topic. A wrong word costs a life. You have 45 seconds and 3 lives.") },

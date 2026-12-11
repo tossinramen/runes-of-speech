@@ -47,7 +47,11 @@ namespace LLG
                 Close();
                 village.StartIntruso();
             });
-            UIFactory.LLabel("Where", W, new Vector2(120, -132), new Vector2(260, 20), "También: tiro con arco y pesca", "Also: archery and fishing", UIFactory.Faded);
+            UIFactory.LBtn("Alphabet", W, new Vector2(110, -132), new Vector2(200, 26), "El abecedario", "The Alphabet", UIFactory.Purple, () =>
+            {
+                Close();
+                village.StartAlphabet();
+            });
         }
 
         public void Toggle()

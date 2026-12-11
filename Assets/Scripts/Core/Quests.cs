@@ -53,81 +53,64 @@ namespace LLG
 
         public static readonly List<Quest> All = new List<Quest>
         {
-            // ---- Chapter 0: arrival (levels 1-3)
+            // ---- Chapter 0: arrival (levels 1-3). The alphabet, first words, articles, greetings, and how skills go up.
             Q(1, 1, '\0', '1', "Un extraño en Valdeluz", "A Stranger in Valdeluz",
                 "You have arrived in Valdeluz knowing no Spanish. An old woman is waving at you from the north street: walk over to **Abuela Rosa** and press **E** to talk to her.",
                 'S', N()).With(i: "bread", n: 5, doneEs: "¡Hola, hola! Toma un poco de pan. ¿De dónde vienes?", doneEn: "Hello, hello! Have some bread. Where are you from?"),
-            Q(2, 1, '1', '1', "¿Qué es esto?", "What Is This?",
-                "Abuela Rosa wants you to learn the names of things. **Click and hold** the left mouse button on five different things around you (a tree, a house, a barrel...) to read their Spanish names.",
-                'S', N(1), O("read::5", "Lee 5 cosas", "Read 5 things")),
-            Q(3, 1, '1', '1', "Pan recién hecho", "Fresh Bread",
-                "Go into the **panadería** (the bakery, north street), buy **el pan** from Carmen and eat it (open the bag with **B** and click it).",
-                'S', N(2), O("enter:bakery", "Entra en la panadería", "Go into the bakery"), O("buy:bread", "Compra pan", "Buy bread"),
-                O("eat:bread", "Come el pan", "Eat the bread")).With(gold: 20),
+            Q(2, 1, '1', '1', "El abecedario", "The Alphabet",
+                "Before words come letters. Abuela Rosa will teach you the Spanish alphabet and how it sounds (much more regular than English!). Talk to her again, choose **El abecedario** and get **12 of 16** right. You can replay it any time from the lessons window (**L**). Raises **Ortografía** (Spelling) and **Comprensión** (Listening).",
+                'M', N(1), O("score:alphabet:12", "Acierta 12 de 16", "Get 12 of 16")).With(lexa: 5,
+                doneEs: "¡Muy bien! Ahora puedes leer cualquier palabra en voz alta.", doneEn: "Very good! Now you can read any word out loud."),
+            Q(3, 1, '1', '1', "¿Qué es esto?", "What Is This?",
+                "Now the names of things. **Click and hold** the left mouse button on **10 different things** around you (a tree, a house, a barrel...) to see their Spanish name; press the speaker to hear it. This is how you raise **Lectura** (Reading) anywhere, without a game.",
+                'S', N(2), O("read::10", "Lee 10 cosas", "Read 10 things")),
             Q(4, 1, '1', '5', "La fuente de las runas", "The Rune Fountain",
-                "Abuela Rosa says the fountain in the plaza used to sing. Walk up the stairs onto the terrace, touch **la fuente** (E), then talk to **Sabia**, the wise woman beside it.",
+                "Abuela Rosa says the fountain in the plaza used to sing. Walk up the stairs onto the terrace, touch **la fuente** (E), then talk to **Sabia**, the wise woman beside it. (The fountain also refills your mana.)",
                 'M', N(3), O("touch:R", "Toca la fuente", "Touch the fountain")).With(doneEs: "Las runas te han elegido. Hace años, alguien robó las palabras del valle. Tú puedes devolverlas.",
                 doneEn: "The runes have chosen you. Years ago someone stole the valley's words. You can bring them back."),
-            Q(5, 1, '5', '5', "Las primeras palabras", "First Words",
-                "Every word you learn re-carves a rune. **Read 20 different things** in the village (click and hold the left mouse button).",
-                'M', N(4), O("read::20", "Lee 20 cosas", "Read 20 things")).With(lexa: 5),
-            Q(6, 1, '5', '\0', "Tu casa", "Your House",
-                "You have a house on the west street (the one with the red heart on the map). Go in and **sleep in the bed** (E).",
-                'S', N(4), O("enter:home", "Entra en tu casa", "Go into your house"), O("touch:J", "Duerme en la cama", "Sleep in the bed")),
-            Q(7, 2, '8', '8', "La mochila", "The Backpack",
-                "Doña Elena of the general store thinks you need a hat. Open the bag (**B**), then buy any hat and **put it on** (click it in the bag).",
-                'S', N(3), O("open:bag", "Abre la mochila", "Open the bag"), O("equip:Hat", "Ponte un sombrero", "Wear a hat")).With(gold: 30),
-            Q(8, 2, '5', '5', "El tablón de lecciones", "The Lesson Board",
-                "Press **L** to open the lessons and choose a **topic** and a **level**. Most activities use the words of the lesson you pick.",
-                'S', N(5), O("open:lessons", "Abre las lecciones (L)", "Open the lessons (L)"), O("lessonpick", "Elige un tema o un nivel", "Pick a topic or a level")),
-            Q(9, 2, '3', '3', "La niña curiosa", "The Curious Girl",
-                "Luna, the girl by the candy shop, wants to play **Las parejas** (pairs). Talk to her and match all the cards.",
-                'S', N(2), O("play:pairs", "Juega a las parejas", "Play pairs")).With(i: "candy", n: 3),
+            Q(9, 1, '3', '3', "La niña curiosa", "The Curious Girl",
+                "Luna, the girl by the candy shop, plays **Las parejas** (pairs): match Spanish words to their English meaning. Talk to her and finish a game. Trains everyday words and raises **Vocabulario**.",
+                'S', N(4), O("play:pairs", "Juega a las parejas", "Play pairs")).With(i: "candy", n: 3),
+            Q(19, 2, '1', '1', "¿El o la?", "El or La?",
+                "Every Spanish noun is **el** or **la** (and **los** / **las** for more than one). Abuela Rosa's fruit stalls in the plaza are a mess: press **E** at a stall and **score 10** at ¿El o la?",
+                'M', N(9), O("score:articles:10", "Consigue 10 aciertos", "Get 10 right")),
             Q(10, 2, '5', '5', "Buenos días, vecino", "Good Morning, Neighbour",
-                "Say hello around the village: **talk to 6 different people** (E).",
-                'M', N(5), O("talkn::6", "Habla con 6 personas", "Talk to 6 people")),
-            Q(11, 2, '5', '\0', "El mapa", "The Map",
-                "Open the big map (**M**) and visit three places: **el pozo** (the well, west), **el molino** (the windmill, north-west) and **el estanque** (the pond, south).",
-                'S', N(5), O("open:map", "Abre el mapa (M)", "Open the map (M)"), O("go:well", "Ve al pozo", "Go to the well"),
-                O("go:windmill", "Ve al molino", "Go to the windmill"), O("go:pond", "Ve al estanque", "Go to the pond")),
-            Q(12, 3, '&', '&', "Manos a la obra", "Getting to Work",
-                "Juana the farmer needs firewood. **Right-click a tree** until it falls, pick up the wood, and bring her **2 pieces** (la madera).",
-                'M', N(10), O("chop", "Tala un árbol", "Fell a tree"), O("give:wood:2", "Lleva 2 maderas", "Bring 2 wood")).With(i: "stick"),
+                "Greetings and replies. **Rosa the reaper** works in the wheat fields south of the village: talk to her and **finish a conversation** by building your replies word by word. Conversations raise **Conversación**.",
+                'M', N(4), O("convo:β", "Habla con Rosa", "Talk with Rosa")),
+            Q(8, 2, '5', '5', "El tablón de lecciones", "The Lesson Board",
+                "The lessons decide which words the games use. Press **L**, pick a **topic** (try La comida) and a **level**, then press **Jugar a El intruso** and get **4 of 6**.",
+                'S', N(4), O("open:lessons", "Abre las lecciones (L)", "Open the lessons (L)"), O("lessonpick", "Elige un tema o un nivel", "Pick a topic or a level"),
+                O("score:intruso:4", "Acierta 4 de 6 en El intruso", "Get 4 of 6 at El intruso")),
+            Q(11, 2, '5', '\0', "El explorador", "The Explorer",
+                "Every new place you find raises **Exploración** (Exploration), and so does going into a building for the first time. Open the map (**M**) and find **el pozo** (the well, west), **el molino** (the windmill, north-west) and **el estanque** (the pond, south).",
+                'S', N(4), O("go:well", "Ve al pozo", "Go to the well"), O("go:windmill", "Ve al molino", "Go to the windmill"), O("go:pond", "Ve al estanque", "Go to the pond")),
+            Q(12, 2, '&', '&', "Manos a la obra", "Getting to Work",
+                "Juana the farmer needs firewood. **Right-click a tree** until it falls (this raises **Leñador**, Woodcutting) and bring her **2 pieces of wood** (la madera). Tip: when your hunger bar is low, open the bag (**B**) and click food to eat.",
+                'M', N(4), O("chop", "Tala un árbol", "Fell a tree"), O("give:wood:2", "Lleva 2 maderas", "Bring 2 wood")).With(i: "stick"),
 
-            // ---- Chapter 1: village life (levels 3-10)
-            Q(13, 3, '2', '§', "La caña de pescar", "The Fishing Rod",
-                "Mateo the fisherman says you need a rod. **Buy one** at Marina's fishing shop (Pesca), on the road down to the pond.",
-                'S', N(10), O("buy:rod*", "Compra una caña", "Buy a rod")),
-            Q(14, 3, '§', '2', "El primer pez", "The First Fish",
-                "Go to the pond, press **E** at the water and **catch 3 fish**: strike when the bobber dips, then build the sentence. Tell Mateo.",
-                'M', N(13), O("catch::3", "Pesca 3 peces", "Catch 3 fish")).With(i: "bait_worm", n: 5),
-            Q(15, 3, '&', '*', "Semillas", "Seeds",
-                "Juana sends you to Don Ramón's seed shop (Semillas). **Buy wheat seeds** and **plant 3** in your vegetable patch beside your house.",
-                'S', N(12), O("buy:seed_wheat", "Compra semillas de trigo", "Buy wheat seeds"), O("plant::3", "Planta 3 semillas", "Plant 3 seeds")),
-            Q(16, 3, '*', '&', "Agua para el huerto", "Water for the Patch",
-                "Plants grow faster when watered. Press **E** on your plots and **water 3** (answer the question right).",
-                'M', N(15), O("water::3", "Riega 3 plantas", "Water 3 plants")),
+            // ---- Chapter 1: village life (levels 3-10). Numbers, food and animals, colours and clothes; the life skills.
+            Q(13, 3, '2', '2', "El primer pez", "The First Fish",
+                "Mateo the fisherman will teach you. **Buy a rod** at Marina's fishing shop (Pesca, on the road to the pond), press **E** at the water and **catch 3 fish**: strike when the bobber dips, then build the Spanish sentence word by word. Raises **Pesca** (Fishing) and **Gramática**.",
+                'M', N(4), O("buy:rod*", "Compra una caña", "Buy a rod"), O("catch::3", "Pesca 3 peces", "Catch 3 fish")).With(i: "bait_worm", n: 5),
+            Q(15, 3, '&', '&', "El huerto", "The Vegetable Patch",
+                "Juana sends you to Don Ramón's seed shop (Semillas). **Buy wheat seeds**, **plant 3** in the patch beside your house (E on a plot) and **water 3**: watering asks for a Spanish word, and a right answer makes the plant grow twice as fast. Raises **Agricultura** (Farming).",
+                'M', N(12), O("buy:seed_wheat", "Compra semillas de trigo", "Buy wheat seeds"), O("plant::3", "Planta 3 semillas", "Plant 3 seeds"),
+                O("water::3", "Riega 3 plantas", "Water 3 plants")),
             Q(17, 4, '&', '&', "La cosecha", "The Harvest",
-                "**Harvest 6 crops** when they're ready, and **sell** at least one thing in any shop.",
-                'M', N(16), O("harvest::6", "Cosecha 6 veces", "Harvest 6 times"), O("sell", "Vende algo", "Sell something")).With(i: "seed_tomato", n: 3),
-            Q(18, 4, '4', '4', "El arquero", "The Archer",
-                "Don Felipe runs the archery range (north). **Hit 5 targets** in one round: shoot the Spanish for the English word.",
-                'M', N(10), O("score:archery:5", "Acierta 5 dianas en una ronda", "Hit 5 targets in one round")).With(i: "sling"),
-            Q(19, 4, '1', '1', "¿El o la?", "El or La?",
-                "Abuela Rosa's fruit stalls are a mess. Press **E** at a stall in the plaza and sort the nouns: **score 12** at ¿El o la?",
-                'M', N(9), O("score:articles:12", "Consigue 12 aciertos", "Get 12 right")),
-            Q(20, 4, '%', '%', "El intruso", "The Odd One Out",
-                "Tomás the woodcutter (by the bridge) has a word game: **get 5 of 6** at El intruso.",
-                'M', N(10), O("score:intruso:5", "Acierta 5 de 6", "Get 5 of 6")),
+                "**Harvest 6 crops** when they're ready, and **sell** at least one thing in any shop (selling raises **Comercio**, Trading).",
+                'M', N(15), O("harvest::6", "Cosecha 6 veces", "Harvest 6 times"), O("sell", "Vende algo", "Sell something")).With(i: "seed_tomato", n: 3),
+            Q(18, 3, '4', '4', "El arquero", "The Archer",
+                "Don Felipe runs the archery range (north). An English word appears: shoot the target with its Spanish. **Hit 5 targets** in one round. Raises **Tiro con arco** and **Vocabulario**.",
+                'M', N(4), O("score:archery:5", "Acierta 5 dianas en una ronda", "Hit 5 targets in one round")).With(i: "sling"),
+            Q(20, 4, '%', '%', "El intruso perfecto", "The Perfect Round",
+                "Tomás the woodcutter (by the bridge) wants a perfect round of El intruso: **6 of 6**. Pick the topics La comida or Los animales in the lessons (**L**) to practise food and animal words.",
+                'M', N(8), O("score:intruso:6", "Acierta 6 de 6", "Get 6 of 6")),
             Q(21, 4, '%', '%', "Perros en el olivar", "Dogs in the Olive Grove",
-                "Wild dogs are scaring people in the olive grove (south-west). **Defeat 3 wild dogs** (right-click to attack).",
+                "Wild dogs are scaring people in the olive grove (south-west). **Defeat 3 wild dogs** (right-click to attack). Fighting raises **Combate**.",
                 'M', N(20), O("kill:wilddog:3", "Vence a 3 perros salvajes", "Defeat 3 wild dogs")).With(i: "armor_cloth_chest"),
-            Q(22, 5, '$', '$', "Un amigo fiel", "A Faithful Friend",
-                "Lucía of the pet shop (Mascotas) has animals looking for a home. **Buy a pet** and choose it in your bag so it **follows you**.",
-                'S', N(10), O("buy:pet_*", "Compra una mascota", "Buy a pet"), O("pet", "Haz que te siga", "Make it follow you")),
-            Q(23, 5, 'β', 'β', "El espantapájaros", "The Scarecrow",
-                "Rosa the reaper's scarecrow in the wheat fields (south) catches words. **Catch 10 words** of the topic in one harvest.",
-                'M', N(17), O("score:harvestgame:10", "Atrapa 10 palabras", "Catch 10 words")).With(i: "bread", n: 2),
+            Q(23, 4, 'β', 'β', "El espantapájaros", "The Scarecrow",
+                "Rosa the reaper's scarecrow in the wheat fields catches falling words. Catch only the words of the topic shown: **10 words** in one harvest. Trains topic words (food, animals, nature...).",
+                'M', N(10), O("score:harvestgame:10", "Atrapa 10 palabras", "Catch 10 words")).With(i: "bread", n: 2),
             Q(26, 5, '5', '5', "La preparación", "Getting Ready",
                 "The first guardian tests **names of things, articles and greetings**. Before Sabia lets you go, play: Las parejas, archery, ¿El o la?, and one conversation with a specialist.",
                 'S', N(9, 18, 19), O("play:pairs", "Juega a las parejas", "Play pairs"), O("play:archery", "Juega al tiro con arco", "Play archery"),
@@ -136,9 +119,9 @@ namespace LLG
                 "Cross the bridge, follow the forest path to **La Ciudadela del Sol** and go in. The **Stone Guardian** waits in the first hall: walk up to him and press **E**.",
                 'X', N(26), O("boss:1", "Vence al Guardián de Piedra", "Defeat the Stone Guardian")).With(lexa: 30,
                 doneEs: "¡Lo hiciste! La primera runa de la plaza brilla otra vez.", doneEn: "You did it! The plaza's first rune shines again."),
-            Q(30, 6, 'ο', 'ο', "Noche de bingo", "Bingo Night",
-                "Doña Lola has reopened the tavern (south street). **Win a line** at bingo: she calls the numbers in Spanish words.",
-                'M', N(27), O("win:bingo", "Gana una línea", "Win a line")).With(gold: 40),
+            Q(30, 4, 'ο', 'ο', "Noche de bingo", "Bingo Night",
+                "Numbers! Doña Lola runs bingo in the tavern (south street). She calls the numbers in Spanish words (\"treinta y cinco\"): **win a line**. Raises **Comprensión** (Listening).",
+                'M', N(9), O("win:bingo", "Gana una línea", "Win a line")).With(gold: 40),
             Q(35, 8, 'ĥ', 'ĥ', "La mina de Don Ernesto", "Don Ernesto's Mine",
                 "Don Ernesto stands outside the mine (north meadow). **Buy a pickaxe** and **break 5 rocks** inside.",
                 'M', N(27), O("buy:pickaxe*", "Compra un pico", "Buy a pickaxe"), O("mine::5", "Rompe 5 rocas", "Break 5 rocks")).With(i: "pickaxe_iron"),
@@ -150,7 +133,7 @@ namespace LLG
                 'L', N(27), O("kill:wolf:4:6", "Vence a 4 lobos (nivel 6+)", "Defeat 4 wolves (level 6+)")).With(i: "armor_leather_chest"),
             Q(39, 9, '2', 'α', "El pescador del lago", "The Lake Fisherman",
                 "Mateo's old friend **Simón** fishes at the big lake out east (past the forest). Find him and have a **conversation**.",
-                'M', N(14, 27), O("convo:α", "Habla con Simón", "Talk with Simón")).With(i: "bait_shrimp", n: 3),
+                'M', N(13, 27), O("convo:α", "Habla con Simón", "Talk with Simón")).With(i: "bait_shrimp", n: 3),
             Q(40, 10, '5', '5', "La preparación II", "Getting Ready II",
                 "The second guardian tests **numbers, food and animals, and colours**. Play bingo, the word harvest and El intruso first.",
                 'S', N(27), O("play:bingo", "Juega al bingo", "Play bingo"), O("play:harvestgame", "Juega a la cosecha", "Play the word harvest"),
@@ -399,6 +382,18 @@ namespace LLG
             return i < st.progress.Count ? st.progress[i] : 0;
         }
 
+        /// <summary>The early quests were redone (version 2): progress on the ones that changed or were removed is
+        /// cleared once, so an old save gets the new versions offered again.</summary>
+        public static void Migrate()
+        {
+            if (D == null || D.questVersion >= 2) return;
+            var changed = new HashSet<int> { 2, 3, 5, 6, 7, 8, 10, 11, 13, 14, 15, 16, 19, 20, 22, 23, 30 };
+            D.questsDone.RemoveAll(changed.Contains);
+            D.quests.RemoveAll(st => changed.Contains(st.id));
+            D.questsTracked.RemoveAll(changed.Contains);
+            D.questVersion = 2;
+        }
+
         public static void Accept(Quest q)
         {
             if (!CanTake(q)) return;
@@ -566,6 +561,12 @@ namespace LLG
         }
 
         // ------------------------------------------------------------ places named in "go" objectives
+        public static readonly Dictionary<string, string> PlaceNames = new Dictionary<string, string>
+        {
+            { "well", "el pozo" }, { "windmill", "el molino" }, { "pond", "el estanque" }, { "lake", "el lago" },
+            { "citadel", "la Ciudadela del Sol" }, { "fields", "los campos" }, { "hills", "las colinas" },
+        };
+
         public static readonly Dictionary<string, (int x, int y, int r)> Places = new Dictionary<string, (int, int, int)>
         {
             { "well", (20, 22, 3) }, { "windmill", (8, 10, 4) }, { "pond", (58, 50, 9) }, { "lake", (150, 44, 14) },

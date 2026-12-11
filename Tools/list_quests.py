@@ -10,6 +10,7 @@ def read(p): return io.open(ROOT + '/' + p, encoding='utf-8').read()
 
 # ---------------------------------------------------------------- the lesson order (Docs/EXPANSION_PLAN.md section 2)
 UNITS = [
+    ("U00", "The alphabet and how Spanish sounds (ñ, ll, rr, silent h, b = v, the tilde)", "1", "El abecedario (Abuela Rosa, or L)", 1),
     ("U01", "Names of everyday things (village, home)", "1–5", "Leer (click and hold), Las parejas, Tiro con arco", 1),
     ("U02", "El / la / los / las; plurals", "1–5", "¿El o la?, La mina", 1),
     ("U03", "Greetings and basic phrases", "1–5", "Conversations with the specialists", 1),
@@ -37,11 +38,12 @@ UNITS = [
 ]
 BOSSES = ["El Guardián de Piedra", "La Reina Araña", "El Rey Trol", "El Brujo de la Niebla", "El Rey de Hielo",
           "La Serpiente Emplumada", "El Gigante de Lava", "La Bruja del Espejo", "El Caballero Sin Nombre", "El Rey Demonio"]
-BOSS_TESTS = ["U01–U03", "U04–U06", "U07–U09", "U10–U13", "U14–U16", "U17–U18", "U19–U21", "U22–U23 + translation",
+BOSS_TESTS = ["U00–U03", "U04–U06", "U07–U09", "U10–U13", "U14–U16", "U17–U18", "U19–U21", "U22–U23 + translation",
               "U01–U23 mixed", "everything, incl. U24"]
 
 # ---------------------------------------------------------------- what each objective trains
 ACTIVITY = {
+    "alphabet": "U00 alphabet and sounds",
     "pairs": "U01 everyday words", "archery": "U01 everyday words", "articles": "U02 el/la/los/las",
     "bingo": "U04 numbers", "haggle": "U04/U22 big numbers, comparing", "dice": "U04 numbers, U12 replying",
     "harvestgame": "U05 topic words", "intruso": "U05 topic words", "kitchen": "U05 food, U18 commands",
@@ -97,7 +99,7 @@ for m in pat.finditer(src):
     g = '(starts by itself)' if len(giver) == 2 else names.get(giver, giver)
     t = '(by itself)' if len(turn) == 2 else names.get(turn, turn)
     quests.append((int(qid), int(lvl), es, en, g, t, todo, ', '.join(topics), pre.strip() or '-'))
-quests.sort(key=lambda r: (r[0] >= 1000, r[0]))
+quests.sort(key=lambda r: (r[0] >= 1000, r[1], r[0]))      # in play order: by level, then by id
 
 # ---------------------------------------------------------------- write
 L = ['# The learning path: lessons and quests, in order', '',
@@ -107,8 +109,7 @@ L = ['# The learning path: lessons and quests, in order', '',
      'level where the quests for that unit appear. Each citadel boss tests the units before it (bosses only test, they',
      'never teach anything new). Inside every unit, the words also have 5 difficulty levels (Principiante → Experto),',
      'picked at the lesson board.', '',
-     '> **There is no alphabet or pronunciation lesson yet.** The game starts at U01 (names of everyday things). A U00',
-     '> unit (the alphabet, ñ, ll, rr, accents, how letters sound) would fit before it, at level 1.', '',
+     'The very first lesson is **U00, the alphabet**: it is the second quest of the game (Abuela Rosa).', '',
      '| Order | Unit | What it teaches | Level | Practised in | Tested by |', '|---|---|---|---|---|---|']
 for i, (u, what, band, where, floor) in enumerate(UNITS, 1):
     boss = ('Floor %s: %s' % (floor, BOSSES[int(floor) - 1])) if isinstance(floor, int) else 'Floors 9–10'
@@ -120,5 +121,36 @@ L += ['', '## 2. Every quest, in order', '',
       '| # | Lv | Quest | Giver → hand in | What to do | Teaches | Needs |', '|---|---|---|---|---|---|---|']
 for q in quests:
     L.append('| %d | %d | %s *(%s)* | %s → %s | %s | %s | %s |' % (q[0], q[1], q[2], q[3], q[4], q[5], q[6], q[7], q[8]))
+# ---------------------------------------------------------------- how each skill goes up (read from the activities' code)
+FRIENDLY = {
+    "AlphabetGame": "El abecedario", "ArcheryGame": "Tiro con arco", "BattleWindow": "Boss battles", "FishingGame": "La pesca",
+    "BingoGame": "El bingo", "PairsGame": "Las parejas", "HarvestGame": "La cosecha de palabras", "ReplyWindow": "Conversations (specialists)",
+    "ForgeGame": "La forja de verbos", "SerEstarGame": "¿Ser o estar?", "CourtesyGame": "¿Tú o usted?", "ArticleGame": "¿El o la?",
+    "IntrusoGame": "El intruso", "DetectiveGame": "El detective", "LibraryGame": "La biblioteca", "WordleGame": "La palabra del día",
+    "LunaDayGame": "El día de Luna", "LetterGame": "La carta", "FurnitureGame": "Mi casa", "MiningGame": "La mina",
+    "MusicGame": "La música", "ClockGame": "El reloj", "KitchenGame": "La cocina", "ApothecaryGame": "La botica",
+    "TailorGame": "La modista", "MuralGame": "El mural", "HaggleGame": "El regateo", "GymGame": "El gimnasio",
+    "DiceGame": "Los dados mentirosos", "CardGame": "Baraja de runas", "SimonGame": "Simón dice", "HideGame": "El escondite",
+    "PostGame": "El cartero", "CrierGame": "El pregonero",
+}
+OUTSIDE = {   # ways to raise a skill without a mini-game
+    "Reading": "click and hold on things (each new word)", "Woodcutting": "chopping trees", "Farming": "planting, watering, harvesting",
+    "Combat": "fighting animals and monsters", "Exploration": "finding new places and going into buildings for the first time",
+    "Trading": "buying and selling in shops", "Magic": "casting spells and enchanting"
+}
+import glob
+skills = {}
+for f in sorted(glob.glob(ROOT + '/Assets/Scripts/Activities/*.cs')):
+    src_f = io.open(f, encoding='utf-8').read()
+    chunks = re.split(r'\n    public (?:static )?class (\w+)', src_f)
+    for k in range(1, len(chunks), 2):
+        if chunks[k] not in FRIENDLY: continue
+        for sk in sorted(set(re.findall(r'AddXp\(SkillType\.(\w+)', chunks[k + 1]))):
+            skills.setdefault(sk, []).append(FRIENDLY[chunks[k]])
+L += ['', '## 3. How each skill goes up', '', '%d activities so far (mini-games and conversations). Every one raises at least one skill.' % len(FRIENDLY), '',
+      '| Skill | Activities that raise it | Without an activity |', '|---|---|---|']
+for sk in ["Vocabulary", "Grammar", "Reading", "Listening", "Spelling", "Conversation", "Cooking", "Fishing", "Farming", "Trading",
+           "Crafting", "Exploration", "Magic", "Archery", "Combat", "Woodcutting", "Music", "Mining"]:
+    L.append('| %s | %s | %s |' % (sk, ', '.join(skills.get(sk, [])) or '-', OUTSIDE.get(sk, '-')))
 io.open(ROOT + '/Docs/QUEST_LIST.md', 'w', encoding='utf-8', newline='\n').write('\n'.join(L) + '\n')
 print(len(quests), 'quests')

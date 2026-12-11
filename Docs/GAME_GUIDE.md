@@ -104,20 +104,18 @@ Every XP gain goes to a **skill** and to your **character level**.
 
 18 skills, all uncapped. XP for next skill level = 40 × level^1.6. Shown in the profile (U).
 
-| Language skills | Life skills |
+**Every activity raises at least one skill**, and some skills also go up without a mini-game. The full table of
+which activity raises which skill is in [QUEST_LIST.md](QUEST_LIST.md#3-how-each-skill-goes-up). Without a mini-game:
+
+| Skill | How to raise it outside the activities |
 |---|---|
-| Vocabulario (Vocabulary) — archery, El intruso | Cocina (Cooking) — *not used yet* |
-| Gramática (Grammar) — fishing | Pesca (Fishing) — fishing |
-| Lectura (Reading) — click-and-hold reading | Agricultura (Farming) — *not used yet* |
-| Comprensión (Listening) — *not used yet* | Comercio (Trading) — buying |
-| Ortografía (Spelling) — mining (spelling words) | Artesanía (Crafting) — *not used yet* |
-| Conversación (Conversation) — *not used yet* | Exploración (Exploration) — *not used yet* |
-| | Magia (Magic) — spells and enchanting |
-| | Tiro con arco (Archery) — archery |
-| | Combate (Combat) — killing animals |
-| | Leñador (Woodcutting) — chopping trees |
-| | Música (Music) — the music game |
-| | Minería (Mining) — the mine (includes the archaeology finds) |
+| Lectura (Reading) | click and hold on things: each new word you read |
+| Leñador (Woodcutting) | chopping trees |
+| Agricultura (Farming) | planting, watering and harvesting your patch |
+| Combate (Combat) | fighting animals and monsters |
+| Exploración (Exploration) | finding a new place (well, windmill, pond, lake, hills...) or going into a building for the first time: +15 XP each |
+| Comercio (Trading) | buying and selling in shops |
+| Magia (Magic) | casting spells and enchanting |
 
 ## Lessons & language
 
@@ -214,6 +212,7 @@ grows (the title bar moves with it), and if it would then not fit on the screen 
 
 | Activity | Where | How it works | Rewards |
 |---|---|---|---|
+| **El abecedario** (The alphabet), the first lesson | Abuela Rosa (choose it when you talk to her), or the lessons window (L) | Part 1: hear a letter's name ("jota") and click it on the 27-letter board (with ñ); each answer shows an example word. Part 2: hear a word and pick its spelling (perro / pero, gente / guente...) or answer a sound rule (silent h, b = v, the tilde...); each answer explains the rule. 16 questions. | 2 gold per right answer (+⅓ in Lexa), Spelling + Listening XP |
 | **Tiro con arco** (Archery) | Archery range (north-east), Don Felipe | English word shown; shoot the target with the Spanish word (an arrow flies to it). 8 rounds, 3 arrows, timer. Hint (2 mana) removes a wrong target. A bow equipped gives more time. | 4 gold per hit (+⅓ in Lexa), XP |
 | **La pesca** (Fishing) | Pond (south) or river; needs a rod from the fishing shop | Wait, strike when the bobber dips, then reel the fish in word by word. See [Fishing](#fishing). | 17 kinds of fish, gold + Lexa, XP |
 | **El intruso** (Odd one out) | Tomás the woodcutter, or the lessons window | Four words: three from a topic, one not. Click the intruder. 6 rounds. | 3 gold per correct (+⅓ in Lexa), XP |
@@ -1102,8 +1101,10 @@ they're inside). Objectives with no fixed place ("Read 5 things") have no line.
 **Counting:** "Read N things" counts each *different* thing you read after accepting the quest (each step shows
 "2/5"); "Talk to N people" counts each person once. Rewards: XP (a share of the level: S 10%, M 20%, L 35%, XL 60%), gold, sometimes Lexa and an item.
 
-- The first quest starts by itself when you arrive (go and talk to Abuela Rosa).
-- **81 story quests** so far, from "Un extraño en Valdeluz" to "Otros valles". **Every quest in order, with what it
+- The first quest starts by itself when you arrive (go and talk to Abuela Rosa). Her next one is **El abecedario**,
+  the first lesson. The early quests each send you to **practise** something (a lesson in an activity) or show you how
+  to raise a skill **without** an activity (reading, chopping, farming, exploring, fighting).
+- **74 story quests** so far (the early ones were redone: no more bag, house or pet errands), from "Un extraño en Valdeluz" to "Otros valles". **Every quest in order, with what it
   teaches, and the order of the lessons: [QUEST_LIST.md](QUEST_LIST.md)** (made by `python Tools/list_quests.py`).
   The full plan of 124 is in [EXPANSION_PLAN.md](EXPANSION_PLAN.md) section 6.
 - Each boss has a **"La preparación"** quest and will only fight once you've played that floor's training

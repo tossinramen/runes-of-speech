@@ -39,6 +39,8 @@ namespace LLG
         public List<string> spellSlots = new List<string>();    // the action bar: 6 slots, cast with keys 1-6
         public List<QuestState> quests = new List<QuestState>(); // quests in progress
         public List<int> questsDone = new List<int>();           // quests handed in
+        public int questVersion;                                  // the quest list was redone: old progress on changed quests is cleared
+        public List<string> placesSeen = new List<string>();     // places and buildings found (Exploration XP the first time)
         public List<int> questsTracked = new List<int>();        // pinned to the tracker
         public List<string> activitiesPlayed = new List<string>();   // every activity played at least once (bosses check this)
         public List<string> peopleMet = new List<string>();      // villagers talked to
