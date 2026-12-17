@@ -121,15 +121,14 @@ namespace LLG
                 {
                     if (marks.Count <= used)
                     {
-                        var img = UIFactory.Img("Mark", questMarks, Vector2.zero, new Vector2(11, 16), Color.white);
+                        var img = UIFactory.Img("Mark", questMarks, Vector2.zero, Vector2.zero, Color.white);
                         img.raycastTarget = false;
-                        var o = img.gameObject.AddComponent<Outline>();
-                        o.effectColor = new Color(0.1f, 0.05f, 0.05f, 1f);
                         marks.Add(img);
                     }
                     var m = marks[used++];
                     m.gameObject.SetActive(true);
-                    m.sprite = UIFactory.LoadSprite(mark == '?' ? "Art/UI/quest_turnin" : "Art/UI/quest_bang");
+                    m.sprite = UIFactory.LoadSprite(mark == '?' ? "Art/UI/mark_ask" : "Art/UI/mark_bang");
+                    m.rectTransform.sizeDelta = mark == '?' ? new Vector2(7, 10) : new Vector2(4, 10);
                     m.rectTransform.anchoredPosition = TileToMap(tile) + new Vector2(0, 6);
                 }
             for (int i = used; i < marks.Count; i++) marks[i].gameObject.SetActive(false);

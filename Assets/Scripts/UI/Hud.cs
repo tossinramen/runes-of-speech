@@ -319,7 +319,7 @@ namespace LLG
             if (v != null)
             {
                 foreach (var (tile, mark) in v.QuestMarkers)
-                    Mark(ref used, tile, mark == '?' ? "Art/UI/quest_turnin" : "Art/UI/quest_bang", new Vector2(9, 13), Color.white);
+                    Mark(ref used, tile, mark == '?' ? "Art/UI/mark_ask" : "Art/UI/mark_bang", mark == '?' ? new Vector2(7, 10) : new Vector2(4, 10), Color.white);
                 if (v.QuestRoute.Count > 1)
                     Mark(ref used, v.QuestRoute[v.QuestRoute.Count - 1], "Art/UI/map_dot", new Vector2(8, 8), new Color32(255, 226, 80, 255));
             }
@@ -332,8 +332,6 @@ namespace LLG
             {
                 var img = UIFactory.Img("QuestMark", minimapRoot, Vector2.zero, size, colour);
                 img.raycastTarget = false;
-                var o = img.gameObject.AddComponent<Outline>();
-                o.effectColor = new Color(0.1f, 0.05f, 0.05f, 0.9f);
                 minimapMarks.Add(img);
             }
             var m = minimapMarks[used++];
@@ -346,7 +344,7 @@ namespace LLG
             bool far = d.magnitude > r;
             if (far) d = d.normalized * r;
             m.rectTransform.anchoredPosition = d;
-            m.rectTransform.sizeDelta = far ? size * 0.85f : size;
+            m.rectTransform.sizeDelta = size;      // the sprites have their own outline; drawn 1:1 so they stay crisp
             m.transform.SetAsLastSibling();
         }
 

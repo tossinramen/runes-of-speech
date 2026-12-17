@@ -134,7 +134,7 @@ def with_rim(values, mask, rim=0.42):
 
 
 def save_layer(img, name):
-    d = os.path.join(ART, "Character")
+    d = os.environ.get("CHARACTER_OUT") or os.path.join(ART, "Character")      # CHARACTER_OUT: try a version without touching the game
     os.makedirs(d, exist_ok=True)
     img.save(os.path.join(d, name + ".png"))
 
@@ -162,7 +162,7 @@ def body_parts(direction, frame):
         shoes = [(6, 11, 29 - lift_l), (12, 17, 29 - lift_r)]
     else:  # facing right
         skin.ellipse(8, 3, 17, 13)
-        skin.rect(18, 9, 18, 9)                            # nose (one pixel)
+        skin.rect(17, 8, 17, 10).rect(18, 9, 18, 9)        # the front of the face, with a small nose
         skin.rect(11, 13, 14, 14)
         shirt.poly((9, 14), (15, 14), (16, 16), (15, 22), (9, 22))
         if step == 1:                                      # stride
@@ -186,7 +186,7 @@ def body_parts(direction, frame):
 def body_layers(direction, frame):
     skin, shirt, pants, legs, shoes = body_parts(direction, frame)
 
-    head = Mask().ellipse(7, 3, 16, 13) if direction != "right" else Mask().ellipse(8, 3, 17, 13)
+    head = Mask().ellipse(7, 3, 16, 13) if direction != "right" else Mask().ellipse(8, 3, 17, 13).rect(17, 8, 17, 10).rect(18, 9, 18, 9)
     skin_v = lit(skin, base=0.9)
     skin_v = np.where(head.array & skin.array, lit(head, base=0.9), skin_v)   # the head is shaded as a ball
     shirt_v = lit(shirt, base=0.86)
@@ -221,12 +221,13 @@ def body_layers(direction, frame):
         detail[(8, 10)] = detail[(15, 10)] = (236, 120, 120, 120)      # blush
         skin_v[10, 12] = 0.7 if skin_v[10, 12] else 0                   # nose shadow
     elif direction == "right":
-        detail[(15, 7)] = (250, 250, 246, 255)
-        detail[(16, 7)] = detail[(15, 8)] = detail[(16, 8)] = (54, 38, 44, 255)
-        detail[(15, 6)] = detail[(16, 6)] = (70, 46, 40, 220)
-        detail[(16, 11)] = (156, 76, 72, 230)
-        detail[(14, 10)] = (236, 120, 120, 110)
-        skin_v[8, 12] = skin_v[9, 12] = 0.7                             # ear
+        detail[(14, 7)] = (250, 250, 246, 255)                          # eye: white behind, iris looking ahead
+        detail[(15, 7)] = detail[(15, 8)] = (54, 38, 44, 255)
+        detail[(16, 11)] = (156, 76, 72, 230)                           # mouth
+        detail[(14, 10)] = (236, 120, 120, 110)                         # blush
+        skin_v[10, 17] = 0.7                                            # under the nose
+        skin_v[8, 12] = 0.96                                            # ear: light rim, darker inside
+        skin_v[9, 12] = 0.7
 
     everything = skin.array | shirt.array | pants.array
     for (x, y), c in detail.items():
@@ -267,9 +268,9 @@ def hair_mask(style, direction):
         if style == 5:
             m.ellipse(9, 0, 14, 5)
     else:  # right
-        m.ellipse(7, 1, 18, 11).keep(lambda x, y: y <= 4 or x <= 12)
+        m.ellipse(7, 1, 17, 11).keep(lambda x, y: (y <= 3 and x <= 16) or (y == 4 and x <= 15) or x <= 10 or (x <= 12 and y <= 6))
         if style != 4:
-            m.rect(14, 5, 17, 5)
+            m.rect(13, 4, 15, 4).rect(16, 4, 16, 4)        # a short fringe that stops above the brow
         if style == 1:
             m.rect(6, 6, 11, 18)
         if style == 2:

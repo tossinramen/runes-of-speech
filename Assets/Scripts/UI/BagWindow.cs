@@ -16,7 +16,7 @@ namespace LLG
 
         public void Build(Transform canvas, VillageController owner)
         {
-            CreateWindow(canvas, owner, new Vector2(226, -8), new Vector2(180, 324), "Mochila", "Bag");
+            CreateWindow(canvas, owner, new Vector2(223, -8), new Vector2(180, 324), "Mochila", "Bag");
             for (int i = 0; i < GameState.BagSize; i++)
             {
                 int index = i;
@@ -29,10 +29,10 @@ namespace LLG
             itemName = UIFactory.LLabel("ItemName", W, new Vector2(0, -78), new Vector2(160, 18), "", "", UIFactory.Ink).GetComponent<LocalizedText>();
             itemEnglish = UIFactory.LLabel("ItemEnglish", W, new Vector2(0, -94), new Vector2(160, 16), "", "", UIFactory.Faded, TextAnchor.MiddleCenter, 16, false, true).GetComponent<LocalizedText>();
             hint = UIFactory.LLabel("Hint", W, new Vector2(0, -94), new Vector2(160, 16), "", "", UIFactory.Teal).GetComponent<LocalizedText>();
-            var goldBox = UIFactory.Box("Gold", W, new Vector2(-40, -138), new Vector2(76, 22), new Color32(232, 214, 176, 255));
+            var goldBox = UIFactory.Box("Gold", W, new Vector2(-38, -138), new Vector2(72, 22), new Color32(232, 214, 176, 255));
             UIFactory.Img("Icon", goldBox.transform, new Vector2(-26, 1), new Vector2(12, 12), Color.white, UIFactory.LoadSprite("Art/UI/coin"));
             goldText = UIFactory.Label("Amount", goldBox.transform, new Vector2(8, 1), new Vector2(50, 12), "", UIFactory.Ink, TextAnchor.MiddleCenter, 12);
-            var lexaBox = UIFactory.Box("Lexa", W, new Vector2(40, -138), new Vector2(76, 22), new Color32(232, 214, 176, 255));
+            var lexaBox = UIFactory.Box("Lexa", W, new Vector2(38, -138), new Vector2(72, 22), new Color32(232, 214, 176, 255));
             UIFactory.Img("Icon", lexaBox.transform, new Vector2(-26, 1), new Vector2(12, 12), Color.white, UIFactory.LoadSprite("Art/UI/lexa"));
             money = UIFactory.Label("Amount", lexaBox.transform, new Vector2(8, 1), new Vector2(50, 12), "", UIFactory.Ink, TextAnchor.MiddleCenter, 12);
             GameState.InventoryChanged += Refresh;

@@ -72,11 +72,21 @@ namespace LLG
 
         static string SavePath => Path.Combine(Application.persistentDataPath, "save.json");
 
+        /// <summary>Put a file called "reset.flag" next to the save to start over: the next load backs the save up
+        /// (save_backup_reset.json) and starts fresh. The character (profile.json) is kept.</summary>
+        static string ResetFlag => Path.Combine(Application.persistentDataPath, "reset.flag");
+
         public static void Load()
         {
             SaveData data = null;
             try
             {
+                if (File.Exists(ResetFlag))
+                {
+                    if (File.Exists(SavePath)) { File.Copy(SavePath, Path.Combine(Application.persistentDataPath, "save_backup_reset.json"), true); File.Delete(SavePath); }
+                    File.Delete(ResetFlag);
+                    Debug.Log("reset.flag found: progress reset, starting fresh.");
+                }
                 if (File.Exists(SavePath)) data = JsonUtility.FromJson<SaveData>(File.ReadAllText(SavePath));
             }
             catch (Exception e)

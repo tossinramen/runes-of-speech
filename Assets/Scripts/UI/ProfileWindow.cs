@@ -14,9 +14,9 @@ namespace LLG
     {
         static readonly (EquipSlot slot, Vector2 pos)[] SlotLayout =
         {
-            (EquipSlot.Hat, new Vector2(-196, 72)), (EquipSlot.Necklace, new Vector2(-196, 32)), (EquipSlot.Cloak, new Vector2(-196, -8)),
-            (EquipSlot.Chest, new Vector2(-36, 72)), (EquipSlot.Legs, new Vector2(-36, 32)), (EquipSlot.Wrists, new Vector2(-36, -8)),
-            (EquipSlot.Primary, new Vector2(-138, -64)), (EquipSlot.Secondary, new Vector2(-94, -64)),
+            (EquipSlot.Hat, new Vector2(-184, 72)), (EquipSlot.Necklace, new Vector2(-184, 32)), (EquipSlot.Cloak, new Vector2(-184, -8)),
+            (EquipSlot.Chest, new Vector2(-24, 72)), (EquipSlot.Legs, new Vector2(-24, 32)), (EquipSlot.Wrists, new Vector2(-24, -8)),
+            (EquipSlot.Primary, new Vector2(-126, -64)), (EquipSlot.Secondary, new Vector2(-82, -64)),
         };
 
         static readonly string[] SkillSpanish =
@@ -56,12 +56,12 @@ namespace LLG
 
         public void Build(Transform canvas, VillageController owner)
         {
-            CreateWindow(canvas, owner, new Vector2(-88, -6), new Vector2(456, 330), "Perfil", "Profile");
+            CreateWindow(canvas, owner, new Vector2(-93, -6), new Vector2(440, 330), "Perfil", "Profile");     // sits beside the bag (x 133-313) without touching it
 
             // ---- character sheet (left half)
-            playerName = UIFactory.Label("Name", W, new Vector2(-116, 106), new Vector2(200, 20), "", UIFactory.Ink);
-            UIFactory.Box("Stage", W, new Vector2(-116, 32), new Vector2(104, 120), new Color32(214, 200, 168, 255));
-            preview = UIFactory.Rect("Preview", W, new Vector2(-116, 30), new Vector2(81, 108)).gameObject.AddComponent<CharacterPreview>();
+            playerName = UIFactory.Label("Name", W, new Vector2(-104, 106), new Vector2(200, 20), "", UIFactory.Ink);
+            UIFactory.Box("Stage", W, new Vector2(-104, 32), new Vector2(104, 120), new Color32(214, 200, 168, 255));
+            preview = UIFactory.Rect("Preview", W, new Vector2(-104, 30), new Vector2(81, 108)).gameObject.AddComponent<CharacterPreview>();
             preview.Build(new Vector2(81, 108));
             foreach (var (slot, pos) in SlotLayout)
             {
@@ -71,16 +71,16 @@ namespace LLG
                 view.hover.Exited += () => Describe(EquipSlot.None);
                 slotViews[slot] = view;
             }
-            stats = UIFactory.Label("Stats", W, new Vector2(-116, -102), new Vector2(210, 36), "", UIFactory.Ink);
-            info = UIFactory.LLabel("Info", W, new Vector2(-116, -134), new Vector2(210, 20), "", "", UIFactory.Teal).GetComponent<LocalizedText>();
+            stats = UIFactory.Label("Stats", W, new Vector2(-104, -102), new Vector2(210, 36), "", UIFactory.Ink);
+            info = UIFactory.LLabel("Info", W, new Vector2(-104, -134), new Vector2(210, 20), "", "", UIFactory.Teal).GetComponent<LocalizedText>();
             infoEnglish = info;
 
             // ---- right half: language skills, trades and combat are kept apart, one tab each
-            UIFactory.Img("Divider", W, new Vector2(8, -8), new Vector2(2, 250), new Color32(200, 170, 120, 255));
+            UIFactory.Img("Divider", W, new Vector2(2, -8), new Vector2(2, 250), new Color32(200, 170, 120, 255));
             for (int i = 0; i < Tabs.Length; i++)
             {
                 int index = i;
-                tabButtons.Add(UIFactory.LBtn("Tab", W, new Vector2(52 + i * 62, 106), new Vector2(58, 20), Tabs[i].es, Tabs[i].en, UIFactory.Teal,
+                tabButtons.Add(UIFactory.LBtn("Tab", W, new Vector2(40 + i * 62, 106), new Vector2(58, 20), Tabs[i].es, Tabs[i].en, UIFactory.Teal,
                     () => { tab = index; Refresh(); }).GetComponent<Image>());
             }
             tabRoot = UIFactory.Rect("TabRows", W, Vector2.zero, Vector2.zero);
@@ -126,17 +126,17 @@ namespace LLG
             for (int i = 0; i < tabButtons.Count; i++) tabButtons[i].color = i == tab ? UIFactory.Gold : UIFactory.Teal;
             var data = GameState.Data;
             float y = 82;
-            UIFactory.LLabel("Blurb", tabRoot, new Vector2(112, y), new Vector2(196, 14), Tabs[tab].blurbEs, Tabs[tab].blurbEn, UIFactory.Faded, TextAnchor.MiddleCenter, 12);
+            UIFactory.LLabel("Blurb", tabRoot, new Vector2(100, y), new Vector2(196, 14), Tabs[tab].blurbEs, Tabs[tab].blurbEn, UIFactory.Faded, TextAnchor.MiddleCenter, 12);
             y -= 20;
             foreach (var skill in Tabs[tab].skills)
             {
                 var p = data.skills.Get(skill);
-                UIFactory.LLabel("Skill", tabRoot, new Vector2(72, y), new Vector2(110, 16), SkillSpanish[(int)skill], SkillEnglish[(int)skill], UIFactory.Ink, TextAnchor.MiddleLeft);
-                UIFactory.Label("Level", tabRoot, new Vector2(148, y), new Vector2(40, 16), "Nv " + p.level, UIFactory.Purple, TextAnchor.MiddleRight);
-                UIFactory.Img("BarBack", tabRoot, new Vector2(194, y), new Vector2(44, 7), new Color32(120, 100, 84, 255));
-                var bar = UIFactory.Img("Bar", tabRoot, new Vector2(194, y), new Vector2(42, 5), UIFactory.Gold).rectTransform;
+                UIFactory.LLabel("Skill", tabRoot, new Vector2(60, y), new Vector2(110, 16), SkillSpanish[(int)skill], SkillEnglish[(int)skill], UIFactory.Ink, TextAnchor.MiddleLeft);
+                UIFactory.Label("Level", tabRoot, new Vector2(136, y), new Vector2(40, 16), "Nv " + p.level, UIFactory.Purple, TextAnchor.MiddleRight);
+                UIFactory.Img("BarBack", tabRoot, new Vector2(180, y), new Vector2(44, 7), new Color32(120, 100, 84, 255));
+                var bar = UIFactory.Img("Bar", tabRoot, new Vector2(180, y), new Vector2(42, 5), UIFactory.Gold).rectTransform;
                 bar.pivot = new Vector2(0, 0.5f);
-                bar.anchoredPosition = new Vector2(173, y);
+                bar.anchoredPosition = new Vector2(159, y);
                 bar.sizeDelta = new Vector2(42 * Mathf.Clamp01(p.xp / (float)SkillSet.XpForNextLevel(p.level)), 5);
                 y -= 18;
             }
@@ -154,7 +154,7 @@ namespace LLG
                 };
                 foreach (var (es, en) in lines)
                 {
-                    UIFactory.LLabel("Stat", tabRoot, new Vector2(112, y), new Vector2(196, 16), es, en, UIFactory.Ink, TextAnchor.MiddleLeft);
+                    UIFactory.LLabel("Stat", tabRoot, new Vector2(100, y), new Vector2(196, 16), es, en, UIFactory.Ink, TextAnchor.MiddleLeft);
                     y -= 17;
                 }
             }
